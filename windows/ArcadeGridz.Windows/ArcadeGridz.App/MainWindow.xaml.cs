@@ -17,8 +17,8 @@ public sealed partial class MainWindow : Window
 {
     enum LauncherFocus { Categories, Games, Scores, Storyboards, Shop, Options, Testing, Exit, GameGrid, Play, SignIn, Player, Trailer, Update }
     enum StartupFocus { Email, Google, Guest, Terms, Privacy }
-    const string TermsUrl = "https://griddim.com/terms/";
-    const string PrivacyUrl = "https://griddim.com/privacy/";
+    const string TermsUrl = "https://arcadegridz.com/terms/";
+    const string PrivacyUrl = "https://arcadegridz.com/privacy/";
     readonly CatalogService catalogs = new();
     readonly LeaderboardService leaderboards = new();
     readonly SettingsService settings = SettingsService.Load();

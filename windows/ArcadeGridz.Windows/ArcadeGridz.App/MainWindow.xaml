@@ -1266,7 +1266,7 @@
        </Button>
        <TextBlock x:Name="StartupStatus" Text="D-PAD  NAVIGATE     A  SELECT" Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgDim}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="4,8,4,0"/>
        <Rectangle Height="1" Fill="{StaticResource AgLine}" Margin="0,10,0,4"/>
-       <TextBlock Text="By signing in you agree to the GRiDDiM Network Terms of Service and acknowledge the Privacy Policy." Foreground="{StaticResource AgMuted}" FontFamily="{StaticResource AgBody}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
+       <TextBlock Text="By signing in you agree to the ArcadeGridz Terms of Use and acknowledge the Privacy Policy." Foreground="{StaticResource AgMuted}" FontFamily="{StaticResource AgBody}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
         <Button x:Name="TermsButton" Style="{StaticResource LinkButton}" Content="TERMS OF SERVICE" Click="Terms_Click"/>
         <TextBlock Text="·" Foreground="{StaticResource AgDim}" VerticalAlignment="Center"/>
