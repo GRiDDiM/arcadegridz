@@ -945,6 +945,7 @@ public sealed partial class MainWindow : Window
                     controls.Add(RefreshCatalogButton);
                     break;
                 case 1:
+                    controls.Add(BoostToggle);
                     controls.Add(ScreenCombo);
                     controls.Add(LaunchScreenToggle);
                     controls.Add(DisplayModeCombo);
@@ -952,7 +953,6 @@ public sealed partial class MainWindow : Window
                     controls.Add(ScanlinesToggle);
                     controls.Add(CityLifeToggle);
                     controls.Add(GpuToggle);
-                    controls.Add(BoostToggle);
                     break;
                 case ThemesTab:
                     controls.AddRange(themeCards);
