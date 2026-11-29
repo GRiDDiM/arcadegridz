@@ -227,6 +227,7 @@ public sealed partial class MainWindow : Window
             UpdateTestingButton();
             StartWithWindowsToggle.IsOn = WindowsStartupService.IsEnabled;
             WindowsStartupService.RefreshPath();
+            GpuPreference.ApplyWindowsPreference();
             ScanlinesToggle.IsOn = !settings.HideScanlines;
             LaunchScreenToggle.IsOn = !settings.PinScreen;
             CityLifeToggle.IsOn = !settings.StillBackground;

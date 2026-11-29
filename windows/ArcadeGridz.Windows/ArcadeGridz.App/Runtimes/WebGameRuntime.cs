@@ -61,7 +61,7 @@ public sealed class WebGameRuntime(WebView2 view, bool disableGpu = false, strin
             try { browserVersion = CoreWebView2Environment.GetAvailableBrowserVersionString(); }
             catch (Exception ex) { browserVersion = $"unavailable ({ex.Message})"; }
             StartupLog.Write("webview", $"Initializing; browser={browserVersion}; profile={AppPaths.WebView}");
-            var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = disableGpu ? "--disable-gpu" : "" };
+            var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = GpuPreference.BrowserArgs(disableGpu) };
             StartupLog.Write("webview", $"GPU acceleration={(disableGpu ? "off" : "on")}");
             var environment = await CoreWebView2Environment.CreateWithOptionsAsync(null, AppPaths.WebView, options);
             await view.EnsureCoreWebView2Async(environment);

@@ -95,7 +95,7 @@ public sealed partial class MainWindow
         }
         AppPaths.Ensure();
         // same profile + same browser arguments as the game view (WebView2 requires matching options per folder)
-        var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = settings.DisableGpu ? "--disable-gpu" : "" };
+        var options = new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = GpuPreference.BrowserArgs(settings.DisableGpu) };
         var environment = await CoreWebView2Environment.CreateWithOptionsAsync(null, AppPaths.WebView, options);
         await previewView.EnsureCoreWebView2Async(environment);
         var core = previewView.CoreWebView2;
