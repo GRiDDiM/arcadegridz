@@ -18,6 +18,10 @@ public sealed class ShopManifest
     [JsonPropertyName("sparkzOpen")] public bool SparkzOpen { get; set; }
     [JsonPropertyName("sparkz")] public List<ShopItem> Sparkz { get; set; } = [];
     [JsonPropertyName("deals")] public List<ShopItem> Deals { get; set; } = [];
+    /// <summary>Official ArcadeGridz merch (Fourthwall shop); BUY opens the product page in the system browser.</summary>
+    [JsonPropertyName("merchNote")] public string MerchNote { get; set; } = "";
+    [JsonPropertyName("merchShop")] public string MerchShop { get; set; } = "";
+    [JsonPropertyName("merch")] public List<ShopItem> Merch { get; set; } = [];
 }
 
 public sealed class ShopItem
@@ -45,6 +49,9 @@ public sealed class ShopItem
     [JsonPropertyName("soon")] public bool Soon { get; set; }
 
     [JsonIgnore] public bool IsDeal { get; set; }
+    [JsonIgnore] public bool IsMerch { get; set; }
+    /// <summary>Opens a web page (deal or merch) instead of spending Sparkz.</summary>
+    [JsonIgnore] public bool IsLink => IsDeal || IsMerch;
 
     [JsonIgnore] public string GlyphText => int.TryParse(Glyph, System.Globalization.NumberStyles.HexNumber, null, out var cp) && cp > 0 ? char.ConvertFromUtf32(cp) : "";
     [JsonIgnore] public Color AccentColor => ParseColor(Accent);
@@ -53,6 +60,7 @@ public sealed class ShopItem
     {
         get
         {
+            if (IsMerch && ArtSource is not null) return new SolidColorBrush(Color.FromArgb(255, 255, 255, 255));
             var c = AccentColor;
             var brush = new LinearGradientBrush { StartPoint = new(0, 0), EndPoint = new(1, 1) };
             brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(0x88, c.R, c.G, c.B), Offset = 0 });
@@ -64,13 +72,15 @@ public sealed class ShopItem
     ImageSource? art;
     [JsonIgnore] public ImageSource? ArtSource => art ??= Uri.TryCreate(Art, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps ? new BitmapImage(u) : null;
     [JsonIgnore] public Visibility ArtVisibility => ArtSource is null ? Visibility.Collapsed : Visibility.Visible;
+    /// <summary>Merch photos are product shots on white: show them whole.</summary>
+    [JsonIgnore] public Stretch ArtStretch => IsMerch ? Stretch.Uniform : Stretch.UniformToFill;
     [JsonIgnore] public Visibility GlyphVisibility => ArtSource is null ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Big price on the card: "ϟ 2,500" for Sparkz items, "$9.99" for deals.</summary>
-    [JsonIgnore] public string PriceText => Soon ? "SOON" : IsDeal ? Price : $"ϟ {Sparkz:N0}";
-    [JsonIgnore] public string WasText => IsDeal && !string.IsNullOrWhiteSpace(Was) ? Was : "";
+    [JsonIgnore] public string PriceText => Soon ? "SOON" : IsLink ? Price : $"ϟ {Sparkz:N0}";
+    [JsonIgnore] public string WasText => IsLink && !string.IsNullOrWhiteSpace(Was) ? Was : "";
     [JsonIgnore] public Visibility WasVisibility => WasText.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-    [JsonIgnore] public string BadgeText => Soon ? "COMING SOON" : IsDeal ? (Discount > 0 ? $"-{Discount}%" : "DEAL") : "";
+    [JsonIgnore] public string BadgeText => Soon ? "COMING SOON" : IsMerch ? "" : IsDeal ? (Discount > 0 ? $"-{Discount}%" : "DEAL") : "";
     [JsonIgnore] public Visibility BadgeVisibility => BadgeText.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     [JsonIgnore] public string StoreText => IsDeal ? Store.ToUpperInvariant() : Kind.ToUpperInvariant();
     [JsonIgnore] public Visibility SampleVisibility => Sample ? Visibility.Visible : Visibility.Collapsed;
