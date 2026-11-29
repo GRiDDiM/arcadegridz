@@ -5,7 +5,7 @@
     <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>ArcadeGridz.App</RootNamespace>
-    <AssemblyName>ArcadeGridz.App</AssemblyName>
+    <AssemblyName>ArcadeGridz</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\ArcadeGridz.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
@@ -22,9 +22,9 @@
     <DebugSymbols>true</DebugSymbols>
     <DebugType>portable</DebugType>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
-    <Version>0.1.88</Version>
-    <AssemblyVersion>0.1.88.0</AssemblyVersion>
-    <FileVersion>0.1.88.0</FileVersion>
+    <Version>0.1.89</Version>
+    <AssemblyVersion>0.1.89.0</AssemblyVersion>
+    <FileVersion>0.1.89.0</FileVersion>
     <SelfContained>true</SelfContained>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -60,7 +60,7 @@ jobs:
       - name: Validate unpackaged runtime payload
         shell: pwsh
         run: |
-          $required = @("ArcadeGridz.App.exe", "ArcadeGridz.App.dll", "App.xbf", "MainWindow.xbf", "resources.pri", "Assets/ArcadeGridz.ico", "Assets/arcadegridz-logo.png", "Assets/arcadegridz-hall.jpg", "Assets/scanlines.png", "Assets/Fonts/Bungee-Regular.ttf", "Assets/Fonts/PressStart2P-Regular.ttf", "Assets/Fonts/Creepster-Regular.ttf", "Assets/Fonts/MetalMania-Regular.ttf", "Assets/Fonts/BebasNeue-Regular.ttf", "Assets/Fonts/Chewy-Regular.ttf", "Microsoft.WindowsAppRuntime.dll", "WebView2Loader.dll")
+          $required = @("ArcadeGridz.exe", "ArcadeGridz.dll", "App.xbf", "MainWindow.xbf", "resources.pri", "Assets/ArcadeGridz.ico", "Assets/arcadegridz-logo.png", "Assets/arcadegridz-hall.jpg", "Assets/scanlines.png", "Assets/Fonts/Bungee-Regular.ttf", "Assets/Fonts/PressStart2P-Regular.ttf", "Assets/Fonts/Creepster-Regular.ttf", "Assets/Fonts/MetalMania-Regular.ttf", "Assets/Fonts/BebasNeue-Regular.ttf", "Assets/Fonts/Chewy-Regular.ttf", "Microsoft.WindowsAppRuntime.dll", "WebView2Loader.dll")
           foreach ($file in $required) {
             if (-not (Test-Path (Join-Path "publish/ArcadeGridz" $file))) { throw "Missing required runtime file: $file" }
           }
@@ -69,7 +69,7 @@ jobs:
         run: |
           $log = Join-Path $env:LOCALAPPDATA "ArcadeGridz/logs/startup.log"
           Remove-Item $log -Force -ErrorAction SilentlyContinue
-          $process = Start-Process -FilePath (Resolve-Path "publish/ArcadeGridz/ArcadeGridz.App.exe") -PassThru
+          $process = Start-Process -FilePath (Resolve-Path "publish/ArcadeGridz/ArcadeGridz.exe") -PassThru
           try {
             $deadline = (Get-Date).AddSeconds(30)
             do {
@@ -99,7 +99,7 @@ jobs:
             $settings = if (Test-Path $settingsFile) { Get-Content $settingsFile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
             $settings | Add-Member -NotePropertyName Theme -NotePropertyValue $theme -Force
             $settings | ConvertTo-Json | Set-Content $settingsFile -Encoding utf8NoBOM
-            $process = Start-Process -FilePath (Resolve-Path "publish/ArcadeGridz/ArcadeGridz.App.exe") -PassThru
+            $process = Start-Process -FilePath (Resolve-Path "publish/ArcadeGridz/ArcadeGridz.exe") -PassThru
             try {
               $deadline = (Get-Date).AddSeconds(30)
               do {
@@ -168,7 +168,7 @@ jobs:
           $installer = Resolve-Path publish/installer/ArcadeGridz-Setup-x64.exe
           $setup = Start-Process $installer -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOLAUNCH", "/DIR=$installDir" -PassThru -Wait
           if ($setup.ExitCode -ne 0) { throw "Installer exited with $($setup.ExitCode)" }
-          foreach ($file in @("ArcadeGridz.App.exe", "App.xbf", "MainWindow.xbf", "resources.pri", "Assets/ArcadeGridz.ico")) {
+          foreach ($file in @("ArcadeGridz.exe", "App.xbf", "MainWindow.xbf", "resources.pri", "Assets/ArcadeGridz.ico")) {
             if (-not (Test-Path (Join-Path $installDir $file))) { throw "Installed payload is missing $file" }
           }
           $uninstaller = Join-Path $installDir "unins000.exe"

@@ -4,7 +4,7 @@
 #endif
 #define MyAppPublisher "GRiDDiM"
 #define MyAppURL "https://arcadegridz.com"
-#define MyAppExeName "ArcadeGridz.App.exe"
+#define MyAppExeName "ArcadeGridz.exe"
 
 [Setup]
 AppId={{AD8C06E7-2695-4D6F-93D4-0CA83D18E989}
@@ -49,6 +49,14 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
+
+[InstallDelete]
+; v0.1.89 renamed the exe from ArcadeGridz.App.exe; clear the old build files on upgrade
+Type: files; Name: "{app}\ArcadeGridz.App.exe"
+Type: files; Name: "{app}\ArcadeGridz.App.dll"
+Type: files; Name: "{app}\ArcadeGridz.App.pdb"
+Type: files; Name: "{app}\ArcadeGridz.App.deps.json"
+Type: files; Name: "{app}\ArcadeGridz.App.runtimeconfig.json"
 
 [Files]
 Source: "..\publish\ArcadeGridz\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
