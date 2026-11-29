@@ -226,6 +226,7 @@ public sealed partial class MainWindow : Window
             ShowAllToggle.IsOn = settings.ShowAll;
             UpdateTestingButton();
             StartWithWindowsToggle.IsOn = WindowsStartupService.IsEnabled;
+            WindowsStartupService.RefreshPath();
             ScanlinesToggle.IsOn = !settings.HideScanlines;
             LaunchScreenToggle.IsOn = !settings.PinScreen;
             CityLifeToggle.IsOn = !settings.StillBackground;
@@ -948,6 +949,7 @@ public sealed partial class MainWindow : Window
                 case 4:
                     if (CheckUpdateButton.IsEnabled) controls.Add(CheckUpdateButton);
                     if (InstallUpdateButton.IsEnabled) controls.Add(InstallUpdateButton);
+                    if (FixInstallButton.IsEnabled) controls.Add(FixInstallButton);
                     break;
                 case 5:
                     controls.Add(OptionsTermsButton);
@@ -964,6 +966,7 @@ public sealed partial class MainWindow : Window
         {
             controls.Add(CheckUpdateButton);
             if (InstallUpdateButton.IsEnabled) controls.Add(InstallUpdateButton);
+            if (FixInstallButton.IsEnabled) controls.Add(FixInstallButton);
         }
         controls.Add(BackButton);
         return controls;
@@ -1238,6 +1241,7 @@ public sealed partial class MainWindow : Window
         UpdateActions.Visibility = Visibility.Visible;
         UpdateProgress.Visibility = Visibility.Collapsed;
         InstallUpdateButton.IsEnabled = availableUpdate is not null;
+        ShowInstallFolder();
         Panel.Visibility = Visibility.Visible;
         Launcher.Visibility = Visibility.Collapsed;
         audio?.Play("open");
@@ -1340,6 +1344,47 @@ public sealed partial class MainWindow : Window
             UpdateProgress.Visibility = Visibility.Collapsed;
         }
     }
+    void ShowInstallFolder()
+    {
+        var pf = UpdateService.InstalledInProgramFiles;
+        InstallPathText.Text = "INSTALLED IN  " + AppContext.BaseDirectory.TrimEnd('\\').ToUpperInvariant() + (pf ? "  ✓" : "");
+        FixInstallButton.Content = pf ? "IN PROGRAM FILES ✓" : "MOVE TO PROGRAM FILES";
+        FixInstallButton.IsEnabled = !pf;
+    }
+
+    // Reinstalls the current release with /ALLUSERS into C:\Program Files\ArcadeGridz (Windows asks for admin once);
+    // the installer then removes the hidden per-user copy. Saves and settings live in %LOCALAPPDATA%\ArcadeGridz and stay put.
+    async void FixInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (UpdateService.InstalledInProgramFiles) return;
+        CheckUpdateButton.IsEnabled = InstallUpdateButton.IsEnabled = FixInstallButton.IsEnabled = false;
+        UpdateProgress.IsIndeterminate = true;
+        UpdateProgress.Visibility = Visibility.Visible;
+        UpdateStatus.Text = "GETTING THE INSTALLER...";
+        try
+        {
+            var result = await updates.CheckAsync(default, includeCurrent: true);
+            var info = result.Update ?? throw new InvalidOperationException("No release installer found.");
+            UpdateProgress.IsIndeterminate = false;
+            var progress = new Progress<double>(v => { UpdateProgress.Value = v * 100; UpdateStatus.Text = $"DOWNLOADING ARCADEGRIDZ {info.Version}  {v:P0}"; });
+            var installer = await updates.DownloadAsync(info, progress);
+            UpdateStatus.Text = "WINDOWS WILL ASK FOR ADMIN — SAY YES. ARCADEGRIDZ RESTARTS FROM PROGRAM FILES.";
+            StartupLog.Write("update", $"Moving install to Program Files with {info.Version}: {installer}");
+            await Task.Delay(1800);
+            UpdateService.InstallAndRestart(installer, allUsers: true);
+            Close();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus.Text = "MOVE FAILED: " + ex.Message;
+            StartupLog.Exception("Move install", ex);
+            UpdateProgress.Visibility = Visibility.Collapsed;
+            CheckUpdateButton.IsEnabled = true;
+            InstallUpdateButton.IsEnabled = availableUpdate is not null;
+            FixInstallButton.IsEnabled = true;
+        }
+    }
+
     void Testing_Click(object sender, RoutedEventArgs e) => OpenFilter();
 
     void UpdateTestingButton()

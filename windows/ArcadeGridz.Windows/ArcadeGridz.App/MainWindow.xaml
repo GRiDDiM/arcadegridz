@@ -710,7 +710,8 @@
          <TextBlock x:Name="VersionText" Style="{StaticResource PixelLabel}" FontSize="10" Foreground="{StaticResource AgViolet}" HorizontalAlignment="Center" Visibility="Collapsed"/>
          <TextBlock x:Name="UpdateStatus" Foreground="{StaticResource AgText}" FontFamily="{StaticResource AgBody}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,8" Visibility="Collapsed"/>
          <ProgressBar x:Name="UpdateProgress" Minimum="0" Maximum="100" Height="6" Margin="0,4,0,8" Foreground="{StaticResource AgCyan}" Background="#22FFFFFF" Visibility="Collapsed"/>
-         <StackPanel x:Name="UpdateActions" Orientation="Horizontal" HorizontalAlignment="Center" Visibility="Collapsed"><Button x:Name="CheckUpdateButton" Content="CHECK FOR UPDATES" Click="CheckUpdate_Click"/><Button x:Name="InstallUpdateButton" Content="INSTALL UPDATE" Click="InstallUpdate_Click" IsEnabled="False"/></StackPanel>
+         <StackPanel x:Name="UpdateActions" Orientation="Horizontal" HorizontalAlignment="Center" Visibility="Collapsed"><Button x:Name="CheckUpdateButton" Content="CHECK FOR UPDATES" Click="CheckUpdate_Click"/><Button x:Name="InstallUpdateButton" Content="INSTALL UPDATE" Click="InstallUpdate_Click" IsEnabled="False"/><Button x:Name="FixInstallButton" Content="MOVE TO PROGRAM FILES" Click="FixInstall_Click"/></StackPanel>
+         <TextBlock x:Name="InstallPathText" Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgDim}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,0"/>
         </StackPanel>
        </Border>
        <StackPanel x:Name="OptionsLegal" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,4" Visibility="Collapsed">

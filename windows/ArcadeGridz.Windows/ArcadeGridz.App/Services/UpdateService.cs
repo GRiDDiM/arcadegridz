@@ -27,7 +27,19 @@ public sealed class UpdateService
             ? new Version(value.Major, value.Minor, Math.Max(0, value.Build))
             : new Version(0, 0, 0);
 
-    public async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default)
+    /// <summary>True when this copy runs from Program Files (an /ALLUSERS install); its updates must reinstall there too.</summary>
+    public static bool InstalledInProgramFiles
+    {
+        get
+        {
+            var dir = AppContext.BaseDirectory;
+            foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
+                if (!string.IsNullOrEmpty(root) && dir.StartsWith(root.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+    }
+
+    public async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default, bool includeCurrent = false)
     {
         using var releaseResponse = await http.GetAsync(LatestReleaseApi, cancellationToken);
         if (releaseResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
@@ -64,7 +76,7 @@ public sealed class UpdateService
         var versionText = manifest.GetProperty("version").GetString();
         if (!Version.TryParse(versionText, out var available))
             throw new InvalidOperationException("The update manifest contains an invalid version.");
-        if (available <= InstalledVersion)
+        if (available <= InstalledVersion && !(includeCurrent && available == InstalledVersion))
             return new(InstalledVersion, null, $"ArcadeGridz {InstalledVersion} is up to date.");
 
         var installerText = manifest.GetProperty("installerUrl").GetString();
@@ -122,12 +134,12 @@ public sealed class UpdateService
         return destination;
     }
 
-    public static void InstallAndRestart(string installerPath)
+    public static void InstallAndRestart(string installerPath, bool? allUsers = null)
     {
         var start = new ProcessStartInfo
         {
             FileName = installerPath,
-            Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
+            Arguments = ((allUsers ?? InstalledInProgramFiles) ? "/ALLUSERS /SILENT" : "/VERYSILENT") + " /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
             UseShellExecute = true,
             WorkingDirectory = Path.GetDirectoryName(installerPath)!
         };

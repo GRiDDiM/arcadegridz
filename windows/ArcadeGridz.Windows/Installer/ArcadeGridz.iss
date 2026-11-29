@@ -15,7 +15,7 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL=https://github.com/GRiDDiM/arcadegridz/issues
 AppUpdatesURL=https://github.com/GRiDDiM/arcadegridz/releases
-DefaultDirName={localappdata}\Programs\ArcadeGridz
+DefaultDirName={autopf}\ArcadeGridz
 DefaultGroupName=ArcadeGridz
 DisableProgramGroupPage=yes
 OutputDir=..\publish\installer
@@ -26,6 +26,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
@@ -58,7 +59,7 @@ Name: "{group}\Uninstall ArcadeGridz"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\ArcadeGridz"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\Assets\ArcadeGridz.ico"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch ArcadeGridz"; WorkingDir: "{app}"; Flags: nowait postinstall runascurrentuser; Check: ShouldLaunchArcadeGridz
+Filename: "{app}\{#MyAppExeName}"; Description: "Launch ArcadeGridz"; WorkingDir: "{app}"; Flags: nowait postinstall runasoriginaluser; Check: ShouldLaunchArcadeGridz
 
 [Code]
 function HasCommandLineParameter(const Value: String): Boolean;
@@ -77,4 +78,26 @@ end;
 function ShouldLaunchArcadeGridz: Boolean;
 begin
   Result := not HasCommandLineParameter('/NOLAUNCH');
+end;
+
+// /ALLUSERS install (the app's MOVE TO PROGRAM FILES button): once the Program Files copy is in,
+// silently remove the old per-user copy from AppData\Local\Programs. User data in %LOCALAPPDATA%\ArcadeGridz is kept.
+const UserUninstKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{AD8C06E7-2695-4D6F-93D4-0CA83D18E989}_is1';
+procedure RemovePerUserCopy();
+var
+  Uninst: String;
+  Rc: Integer;
+begin
+  if not IsAdminInstallMode then Exit;
+  if not RegQueryStringValue(HKCU, UserUninstKey, 'UninstallString', Uninst) then Exit;
+  Uninst := RemoveQuotes(Uninst);
+  if not FileExists(Uninst) then Exit;
+  if CompareText(ExtractFileDir(Uninst), ExpandConstant('{app}')) = 0 then Exit;
+  Exec(Uninst, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Rc);
+  Log('Removed per-user copy: ' + Uninst + ' rc=' + IntToStr(Rc));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then RemovePerUserCopy();
 end;

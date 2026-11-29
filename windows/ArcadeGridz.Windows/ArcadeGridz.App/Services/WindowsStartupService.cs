@@ -24,6 +24,18 @@ public static class WindowsStartupService
         }
     }
 
+    /// <summary>Keeps the Run entry pointing at this exe after the install folder moves.</summary>
+    public static void RefreshPath()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey, true);
+            if (key?.GetValue(ValueName) is string value && !string.IsNullOrWhiteSpace(value) && value != $"\"{Environment.ProcessPath}\"")
+                key.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
+        }
+        catch (Exception ex) { StartupLog.Exception("Refresh Windows startup path", ex); }
+    }
+
     public static bool SetEnabled(bool enabled)
     {
         try
