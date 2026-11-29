@@ -124,8 +124,9 @@ public sealed partial class MainWindow
         {
             if (t == shopTab) tabs[t].BorderBrush = on; else tabs[t].ClearValue(Control.BorderBrushProperty);
         }
-        var items = (shopTab switch { TabDeals => shop?.Deals, TabMerch => shop?.Merch, _ => shop?.Sparkz }) ?? [];
+        var items = ((shopTab switch { TabDeals => shop?.Deals, TabMerch => shop?.Merch, _ => shop?.Sparkz }) ?? []).Where(i => !i.IsExpired).ToList();
         ShopNote.Text = (shopTab switch { TabDeals => shop?.DealsNote, TabMerch => shop?.MerchNote, _ => shop?.SparkzNote }) ?? "";
+        if (items.Count == 0 && shop is not null) ShopNote.Text = shopTab == TabDeals ? "NO DEALS RIGHT NOW. CHECK BACK SOON." : "NOTHING HERE YET. CHECK BACK SOON.";
         ShopNote.Visibility = string.IsNullOrWhiteSpace(ShopNote.Text) ? Visibility.Collapsed : Visibility.Visible;
         ShopDisclosure.Text = shopTab switch
         {

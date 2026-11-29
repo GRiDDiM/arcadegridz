@@ -47,6 +47,9 @@ public sealed class ShopItem
     [JsonPropertyName("ends")] public string Ends { get; set; } = "";
     [JsonPropertyName("sample")] public bool Sample { get; set; }
     [JsonPropertyName("soon")] public bool Soon { get; set; }
+    /// <summary>Optional ISO-8601 time; the item is hidden after it (deal prices go stale). Same field the website uses.</summary>
+    [JsonPropertyName("expires")] public string Expires { get; set; } = "";
+    [JsonIgnore] public bool IsExpired => DateTimeOffset.TryParse(Expires, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var t) && t < DateTimeOffset.UtcNow;
 
     [JsonIgnore] public bool IsDeal { get; set; }
     [JsonIgnore] public bool IsMerch { get; set; }
