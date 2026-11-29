@@ -1082,6 +1082,7 @@ public sealed partial class MainWindow : Window
         UpdateCard.Visibility = optionsTab == 4 ? Visibility.Visible : Visibility.Collapsed;
         OptionsAboutTab.Visibility = optionsTab == 5 ? Visibility.Visible : Visibility.Collapsed;
         OptionsLegal.Visibility = optionsTab == 5 ? Visibility.Visible : Visibility.Collapsed;
+        LockOptionsCardSize();
         var pink = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgMagenta"];
         var selectedFill = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(0x44, 0xFF, 0x3A, 0xA7));
         var buttons = OptionsTabButtons;
@@ -1094,6 +1095,34 @@ public sealed partial class MainWindow : Window
         panelFocus = keepFocusOnTabs ? 0 : Math.Min(1, controls.Count - 1);
         FocusPanelControl(controls[panelFocus]);
         if (!ThemeService.Current.IsNeon) ThemeWalk(); // tab highlight brushes are made here: theme them before they paint
+    }
+
+    // OPTIONS card keeps one size for every tab (width fixed, height = tallest tab) so it never jumps around while you move between tabs/options
+    void LockOptionsCardSize()
+    {
+        var room = Panel.ActualWidth > 0 ? Panel.ActualWidth : (Content?.XamlRoot?.Size.Width ?? 1280);
+        var w = Math.Max(480, Math.Min(800, room - 96));
+        PanelCard.Width = w;
+        UIElement[] tabs = { OptionsGamesTab, OptionsDisplayTab, OptionsThemesTab, OptionsSystemTab, UpdateCard, OptionsAboutTab };
+        var was = tabs.Select(t => t.Visibility).ToArray();
+        var legalWas = OptionsLegal.Visibility;
+        double tallest = 0;
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            for (int j = 0; j < tabs.Length; j++) tabs[j].Visibility = j == i ? Visibility.Visible : Visibility.Collapsed;
+            OptionsLegal.Visibility = i == 5 ? Visibility.Visible : Visibility.Collapsed;
+            PanelCard.Measure(new Windows.Foundation.Size(w, double.PositiveInfinity));
+            tallest = Math.Max(tallest, PanelCard.DesiredSize.Height);
+        }
+        for (int j = 0; j < tabs.Length; j++) tabs[j].Visibility = was[j];
+        OptionsLegal.Visibility = legalWas;
+        PanelCard.MinHeight = Math.Max(PanelCard.MinHeight is double m && !double.IsNaN(m) ? m : 0, tallest + 32); // +room for longer status lines
+    }
+
+    void UnlockPanelCardSize()
+    {
+        PanelCard.ClearValue(FrameworkElement.WidthProperty);
+        PanelCard.ClearValue(FrameworkElement.MinHeightProperty);
     }
 
     void OptionsTab_Click(object sender, RoutedEventArgs e)
@@ -1270,6 +1299,7 @@ public sealed partial class MainWindow : Window
         PanelBody.Text = body;
         PanelBody.Visibility = Visibility.Visible;
         OptionControls.Visibility = Visibility.Collapsed;
+        UnlockPanelCardSize();
         AccountControls.Visibility = Visibility.Collapsed;
         VersionText.Visibility = Visibility.Collapsed;
         UpdateStatus.Visibility = Visibility.Collapsed;
@@ -1621,6 +1651,7 @@ public sealed partial class MainWindow : Window
         PanelBody.Text = "";
         PanelBody.Visibility = Visibility.Collapsed;
         OptionControls.Visibility = Visibility.Collapsed;
+        UnlockPanelCardSize();
         UpdateCard.Visibility = Visibility.Collapsed;
         OptionsLegal.Visibility = Visibility.Collapsed;
         AccountControls.Visibility = Visibility.Visible;
