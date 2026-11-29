@@ -674,6 +674,9 @@
          <Border x:Name="GpuRow" Background="#990C0A26" BorderBrush="{StaticResource AgLine}" BorderThickness="2" CornerRadius="14" Padding="22,10">
           <ToggleSwitch x:Name="GpuToggle" Header="HARDWARE ACCELERATION (APPLIES NEXT LAUNCH)" Toggled="GpuToggle_Toggled"/>
          </Border>
+         <Border x:Name="BoostRow" Background="#990C0A26" BorderBrush="{StaticResource AgLine}" BorderThickness="2" CornerRadius="14" Padding="22,10">
+          <ToggleSwitch x:Name="BoostToggle" Header="4K BOOST (RUN 4K SCREENS AT 1080P WHILE ARCADEGRIDZ IS OPEN)" Toggled="BoostToggle_Toggled"/>
+         </Border>
          <TextBlock x:Name="DisplayStatus" Text="TIP: DRAG THE TOP OF THE ARCADE TO ANOTHER SCREEN." Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgDim}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
         </StackPanel>
         <!-- THEMES: the theme manager. Cards are built in MainWindow.Themes.cs -->

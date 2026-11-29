@@ -236,6 +236,7 @@ public sealed partial class MainWindow : Window
             MusicToggle.IsOn = !settings.MusicOff;
             SfxToggle.IsOn = !settings.SfxOff;
             GpuToggle.IsOn = !settings.DisableGpu;
+            BoostToggle.IsOn = settings.Boost4K;
             DisplayModeCombo.SelectedIndex = settings.Windowed ? 1 : 0;
             QualityCombo.SelectedIndex = 0; // HD isn't available yet
             initializingSettings = false;
@@ -289,6 +290,7 @@ public sealed partial class MainWindow : Window
                 Reveal();
             };
             splashTimer.Start();
+            if (settings.Boost4K) ApplyBoost();
             StartupLog.Write("window", hasPersistedSession
                 ? "Launcher ready; valid session will bypass welcome"
                 : "Launcher ready; splash active");
@@ -950,6 +952,7 @@ public sealed partial class MainWindow : Window
                     controls.Add(ScanlinesToggle);
                     controls.Add(CityLifeToggle);
                     controls.Add(GpuToggle);
+                    controls.Add(BoostToggle);
                     break;
                 case ThemesTab:
                     controls.AddRange(themeCards);
@@ -1047,6 +1050,7 @@ public sealed partial class MainWindow : Window
             else if (control == TrailerPreviewToggle) TrailerPreviewToggle.IsOn = !TrailerPreviewToggle.IsOn;
             else if (control == AddCardToggle) AddCardToggle.IsOn = !AddCardToggle.IsOn;
             else if (control == GpuToggle) GpuToggle.IsOn = !GpuToggle.IsOn;
+            else if (control == BoostToggle) BoostToggle.IsOn = !BoostToggle.IsOn;
             else if (control == DailyButton) { Daily_Click(this, new RoutedEventArgs()); return; }
             else if (control == RefreshCatalogButton) { if (RefreshCatalogButton.IsEnabled) RefreshCatalog_Click(this, new RoutedEventArgs()); return; }
             else if (control == ConsoleModeButton) ConsoleMode_Click(this, new RoutedEventArgs());
@@ -1082,6 +1086,7 @@ public sealed partial class MainWindow : Window
         TrailerPreviewRow.BorderBrush = control == TrailerPreviewToggle ? cyan : line;
         AddCardRow.BorderBrush = control == AddCardToggle ? cyan : line;
         GpuRow.BorderBrush = control == GpuToggle ? cyan : line;
+        BoostRow.BorderBrush = control == BoostToggle ? cyan : line;
     }
 
     void SelectOptionsTab(int tab, bool keepFocusOnTabs = true)
@@ -2158,6 +2163,33 @@ public sealed partial class MainWindow : Window
         DisplayStatus.Text = GpuToggle.IsOn
             ? "HARDWARE ACCELERATION ON. RESTART ARCADEGRIDZ TO APPLY."
             : "HARDWARE ACCELERATION OFF (ONLY FOR GLITCHY GRAPHICS). RESTART ARCADEGRIDZ TO APPLY.";
+    }
+
+    // 4K BOOST: the screen the app is on drops to 1080p (only if it is a 4K screen); every other boosted screen goes back to native
+    string ApplyBoost()
+    {
+        try
+        {
+            if (!settings.Boost4K) { DisplayService.ClearBoosts(); return "native"; }
+            var screen = ScreenOfWindow(MainAppWindow());
+            if (screen is null) return "no screen";
+            var status = DisplayService.SetBoost(screen.Device, true);
+            screens = DisplayService.Detect(false);
+            return status;
+        }
+        catch (Exception ex) { StartupLog.Exception("Apply 4K boost", ex); return "error"; }
+    }
+
+    void BoostToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (initializingSettings) return;
+        settings.Boost4K = BoostToggle.IsOn;
+        settings.Save();
+        var status = ApplyBoost();
+        DisplayStatus.Text = !BoostToggle.IsOn ? "4K BOOST OFF. SCREEN BACK TO ITS NORMAL RESOLUTION."
+            : status == "1080p" ? "4K BOOST ON: THIS SCREEN RUNS AT 1080P UNTIL YOU CLOSE ARCADEGRIDZ."
+            : status == "not 4K" ? "4K BOOST ON. THIS SCREEN ISN'T 4K, SO NOTHING CHANGES HERE."
+            : "4K BOOST COULDN'T SWITCH THIS SCREEN (" + status.ToUpperInvariant() + ").";
     }
 
     static void StepCombo(ComboBox combo, int delta)

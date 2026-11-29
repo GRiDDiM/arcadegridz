@@ -176,4 +176,59 @@ public static class DisplayService
 
     [DllImport("user32.dll")]
     static extern int DisplayConfigGetDeviceInfo(ref DISPLAYCONFIG_TARGET_DEVICE_NAME requestPacket);
+
+    // ----- 4K BOOST: temporary 1080p mode on a 4K display (CDS_FULLSCREEN: never saved, Windows restores it when the app exits) -----
+    static readonly HashSet<string> boosted = new(StringComparer.OrdinalIgnoreCase);
+    public static bool IsBoosted(string device) => boosted.Contains(device);
+
+    /// <summary>Returns a short status for the log / UI. Does nothing unless the display is taller than 1440 lines.</summary>
+    public static string SetBoost(string device, bool on)
+    {
+        try
+        {
+            if (!on)
+            {
+                if (!boosted.Remove(device)) return "native";
+                var back = ChangeDisplaySettingsEx(device, IntPtr.Zero, IntPtr.Zero, 0, IntPtr.Zero);
+                StartupLog.Write("display", $"4K boost off on {device}: {back}");
+                return "native";
+            }
+            if (boosted.Contains(device)) return "1080p";
+            var mode = new DEVMODE { dmSize = (short)Marshal.SizeOf<DEVMODE>() };
+            if (!EnumDisplaySettings(device, -1, ref mode)) return "unknown mode";
+            if (mode.dmPelsHeight <= 1440 || mode.dmPelsWidth <= 2560) return "not 4K";
+            mode.dmPelsWidth = 1920; mode.dmPelsHeight = 1080; mode.dmFields = 0x80000 | 0x100000; // DM_PELSWIDTH | DM_PELSHEIGHT
+            if (ChangeDisplaySettingsEx(device, ref mode, IntPtr.Zero, 2 /* CDS_TEST */, IntPtr.Zero) != 0) return "1080p not supported";
+            var result = ChangeDisplaySettingsEx(device, ref mode, IntPtr.Zero, 4 /* CDS_FULLSCREEN */, IntPtr.Zero);
+            StartupLog.Write("display", $"4K boost on {device}: {result}");
+            if (result != 0) return "failed " + result;
+            boosted.Add(device);
+            return "1080p";
+        }
+        catch (Exception ex) { StartupLog.Exception("4K boost", ex); return "error"; }
+    }
+
+    public static void ClearBoosts() { foreach (var d in boosted.ToArray()) SetBoost(d, false); }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DEVMODE
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+        public short dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
+        public int dmFields, dmPositionX, dmPositionY, dmDisplayOrientation, dmDisplayFixedOutput;
+        public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+        public short dmLogPixels;
+        public int dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency;
+        public int dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool EnumDisplaySettings(string deviceName, int modeNum, ref DEVMODE devMode);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int ChangeDisplaySettingsEx(string deviceName, ref DEVMODE devMode, IntPtr hwnd, int flags, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int ChangeDisplaySettingsEx(string deviceName, IntPtr devMode, IntPtr hwnd, int flags, IntPtr lParam);
 }

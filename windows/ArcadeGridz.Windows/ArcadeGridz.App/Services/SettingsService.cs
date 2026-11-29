@@ -37,6 +37,8 @@ public sealed class SettingsService
     public bool SfxOff {get;set;}
     /// <summary>Turns off GPU acceleration in the game view (troubleshooting); applies next launch.</summary>
     public bool DisableGpu {get;set;}
+    /// <summary>4K BOOST: while the app runs, drive 4K screens at 1920x1080 (temporary mode, Windows restores it on exit).</summary>
+    public bool Boost4K {get;set;}
     /// <summary>"standard" or "hd". Passed to games as gfx=...; HD remakes will read it.</summary>
     public string Quality {get;set;}="standard";
     string FileName=>Path.Combine(AppPaths.Root,"settings.json");
