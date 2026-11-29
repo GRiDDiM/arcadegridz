@@ -268,7 +268,7 @@ public sealed partial class MainWindow
         {
             var source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(ThemeLogoPath(theme.Id)));
             HeaderLogo.Source = SignInLogo.Source = WelcomeLogo.Source = StartupLogo.Source = source;
-            VersionText.Text = $"v{UpdateService.InstalledVersion}";
+            HeaderVersionText.Text = $"v{UpdateService.InstalledVersion}";
         }
         catch (Exception ex) { StartupLog.Exception("Theme logo", ex); }
     }

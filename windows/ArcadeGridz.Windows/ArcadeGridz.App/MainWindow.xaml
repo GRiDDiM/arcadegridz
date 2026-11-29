@@ -331,7 +331,7 @@
     <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="10">
      <Image x:Name="HeaderLogo" Source="ms-appx:///Assets/arcadegridz-logo.png" Height="86" VerticalAlignment="Center" Stretch="Uniform"/>
-     <TextBlock x:Name="VersionText" FontFamily="{StaticResource AgPixel}" FontSize="9" Foreground="{StaticResource AgDim}" VerticalAlignment="Bottom" Margin="0,0,0,14"/>
+     <TextBlock x:Name="HeaderVersionText" FontFamily="{StaticResource AgPixel}" FontSize="9" Foreground="{StaticResource AgDim}" VerticalAlignment="Bottom" Margin="0,0,0,14"/>
     </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
      <Button x:Name="PreviousCategoryButton" Content="LB" FontSize="11" Padding="14,10" CornerRadius="10" Click="PreviousCategory_Click"/>
