@@ -468,7 +468,7 @@ public sealed partial class MainWindow : Window
         catch (OperationCanceledException) { }
     }
 
-    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
+    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { SyncTilePlay(); if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
     // A mouse/touch click only picks the game; launching is the PLAY button's job
     // (controller A / Enter on a tile moves focus to the details panel via HandleLauncherAction).
     void GameGrid_ItemClick(object sender, ItemClickEventArgs e)

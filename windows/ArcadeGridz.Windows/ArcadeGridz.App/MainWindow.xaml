@@ -445,6 +445,11 @@
            <TextBlock Tag="keepcolor" Text="{x:Bind Name}" Foreground="White" FontFamily="{StaticResource AgDisplay}" FontSize="19" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
           </Grid>
          </StackPanel>
+         <!-- big PLAY on the focused tile only (MainWindow.TilePlay.cs); click launches -->
+         <Button Visibility="Collapsed" Click="TilePlay_Click" IsTabStop="False" Width="96" Height="96" CornerRadius="48" Padding="0" Margin="0,0,0,40"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Background="#CC07051A" BorderBrush="{StaticResource AgMagenta}" BorderThickness="3" ToolTipService.ToolTip="Play">
+          <FontIcon Glyph="&#xE768;" FontFamily="{StaticResource AgIcons}" FontSize="44" Foreground="{StaticResource AgCyan}" Margin="6,0,0,0"/>
+         </Button>
         </Grid>
        </Border>
       </DataTemplate>
