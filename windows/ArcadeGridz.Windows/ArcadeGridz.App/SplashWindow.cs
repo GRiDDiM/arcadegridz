@@ -58,10 +58,10 @@ static class SplashWindow
     {
         try
         {
-            var logoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "arcadegridz-logo.png");
+            var settings = SettingsService.Load();
+            var logoPath = MainWindow.ThemeLogoPath(settings.Theme);
             if (!File.Exists(logoPath)) { StartupLog.Write("splash", "Logo missing; splash skipped"); return; }
 
-            var settings = SettingsService.Load();
             var launch = Program.LaunchPoint;
             // same screen the launcher will open on: the one launched from, unless the player pinned a screen
             var at = !settings.PinScreen && launch is { } lp ? new POINT { x = lp.X, y = lp.Y } : default;

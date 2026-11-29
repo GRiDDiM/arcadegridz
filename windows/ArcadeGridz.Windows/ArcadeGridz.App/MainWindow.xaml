@@ -329,7 +329,10 @@
    <!-- Header: logo / genre switcher / clock + account -->
    <Grid Grid.Row="0" Margin="40,16,40,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-    <Image Source="ms-appx:///Assets/arcadegridz-logo.png" Height="86" HorizontalAlignment="Left" VerticalAlignment="Center" Stretch="Uniform"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="10">
+     <Image x:Name="HeaderLogo" Source="ms-appx:///Assets/arcadegridz-logo.png" Height="86" VerticalAlignment="Center" Stretch="Uniform"/>
+     <TextBlock x:Name="VersionText" FontFamily="{StaticResource AgPixel}" FontSize="9" Foreground="{StaticResource AgDim}" VerticalAlignment="Bottom" Margin="0,0,0,14"/>
+    </StackPanel>
     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
      <Button x:Name="PreviousCategoryButton" Content="LB" FontSize="11" Padding="14,10" CornerRadius="10" Click="PreviousCategory_Click"/>
      <Grid Margin="8,0" MinWidth="300">
@@ -1118,7 +1121,7 @@
      <Rectangle Height="4" Width="110" RadiusX="2" RadiusY="2" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,14,0,0" Fill="{StaticResource AgNeonGradient}"/>
      <Grid VerticalAlignment="Top" Height="84" Margin="26,6,18,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Image Source="ms-appx:///Assets/arcadegridz-logo.png" Height="40" VerticalAlignment="Center" Stretch="Uniform"/>
+      <Image x:Name="SignInLogo" Source="ms-appx:///Assets/arcadegridz-logo.png" Height="40" VerticalAlignment="Center" Stretch="Uniform"/>
       <TextBlock Grid.Column="1" Text="SIGN IN" Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{StaticResource AgNeonGradient}" FontFamily="{StaticResource AgDisplay}" FontSize="24"/>
       <Button Grid.Column="2" x:Name="SignInCancelButton" Width="44" Height="44" Padding="0" CornerRadius="22" VerticalAlignment="Center" Click="SignInCancel_Click" ToolTipService.ToolTip="Close (B)">
        <FontIcon Glyph="&#xE711;" FontFamily="{StaticResource AgIcons}" FontSize="16"/>
@@ -1233,7 +1236,7 @@
      <Border Background="{StaticResource AgCardSolid}" BorderBrush="#99FFC14D" BorderThickness="2" CornerRadius="8" Padding="36,30,36,26">
       <StackPanel Spacing="12">
        <Rectangle Height="4" RadiusX="2" RadiusY="2" Width="110" HorizontalAlignment="Center" Fill="{StaticResource AgNeonGradient}" Margin="0,0,0,6"/>
-       <Image Source="ms-appx:///Assets/arcadegridz-logo.png" Width="260" HorizontalAlignment="Center" Stretch="Uniform"/>
+       <Image x:Name="WelcomeLogo" Source="ms-appx:///Assets/arcadegridz-logo.png" Width="260" HorizontalAlignment="Center" Stretch="Uniform"/>
        <TextBlock Text="UPDATE READY" HorizontalAlignment="Center" Foreground="{StaticResource AgGold}" FontFamily="{StaticResource AgDisplay}" FontSize="30"/>
        <TextBlock x:Name="UpdatePromptVersion" HorizontalAlignment="Center" Style="{StaticResource PixelLabel}" FontSize="9" Foreground="{StaticResource AgCyan}"/>
        <TextBlock x:Name="UpdatePromptText" Text="A newer ArcadeGridz is out. Update now so you get the latest fixes before you sign in." HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource AgMuted}" FontFamily="{StaticResource AgBody}" FontSize="14"/>
@@ -1253,7 +1256,7 @@
      <Border x:Name="WelcomeFace" Background="{StaticResource AgCardSolid}" BorderBrush="#665EE7FF" BorderThickness="2" CornerRadius="28" Padding="36,30,36,24">
       <StackPanel Spacing="10">
        <Rectangle Height="4" RadiusX="2" RadiusY="2" Width="110" HorizontalAlignment="Center" Fill="{StaticResource AgNeonGradient}" Margin="0,0,0,8"/>
-       <Image Source="ms-appx:///Assets/arcadegridz-logo.png" Width="300" HorizontalAlignment="Center" Stretch="Uniform"/>
+       <Image x:Name="StartupLogo" Source="ms-appx:///Assets/arcadegridz-logo.png" Width="300" HorizontalAlignment="Center" Stretch="Uniform"/>
        <TextBlock x:Name="InsertCoin" Text="INSERT COIN  ·  PRESS A" HorizontalAlignment="Center" Foreground="{StaticResource AgGold}" FontFamily="{StaticResource AgPixel}" FontSize="10" CharacterSpacing="80" Margin="0,4,0,6"/>
        <TextBlock Text="ENTER THE GRID" HorizontalAlignment="Center" Foreground="{StaticResource AgNeonGradient}" FontFamily="{StaticResource AgDisplay}" FontSize="28"/>
        <TextBlock Text="ONE GRiDDiM ACCOUNT FOR EVERY NETWORK SITE" HorizontalAlignment="Center" Style="{StaticResource PixelLabel}" FontSize="8" Margin="0,0,0,12"/>

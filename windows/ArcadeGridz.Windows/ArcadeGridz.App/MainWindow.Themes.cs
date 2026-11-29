@@ -66,6 +66,8 @@ public sealed partial class MainWindow
         }
         catch (Exception ex) { StartupLog.Exception("Theme resources", ex); }
 
+        SetThemeLogos(theme);
+
         // backdrop: NEON keeps the arcade hall; every other theme draws its own scene
         StopThemeScene();
         ThemeBackdrop.Children.Clear();
@@ -250,5 +252,24 @@ public sealed partial class MainWindow
         FocusPanelControl(controls[Math.Clamp(panelFocus, 0, controls.Count - 1)]);
         audio?.Play("move");
         return true;
+    }
+
+    // ---------- per-theme logo (Assets/Logos/logo-<theme>.png, NEON keeps the original) + version tag ----------
+
+    public static string ThemeLogoPath(string? themeId)
+    {
+        var themed = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "Logos", $"logo-{themeId}.png");
+        return themeId != "neon" && System.IO.File.Exists(themed) ? themed : System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "arcadegridz-logo.png");
+    }
+
+    void SetThemeLogos(AppTheme theme)
+    {
+        try
+        {
+            var source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(ThemeLogoPath(theme.Id)));
+            HeaderLogo.Source = SignInLogo.Source = WelcomeLogo.Source = StartupLogo.Source = source;
+            VersionText.Text = $"v{UpdateService.InstalledVersion}";
+        }
+        catch (Exception ex) { StartupLog.Exception("Theme logo", ex); }
     }
 }
