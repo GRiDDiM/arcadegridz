@@ -512,6 +512,9 @@
      <Button x:Name="TrailerButton" Style="{StaticResource NeonButton}" Visibility="Collapsed" MinWidth="170" Click="Trailer_Click" BorderBrush="{StaticResource AgMagenta}">
       <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon x:Name="TrailerIcon" Glyph="&#xE714;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock x:Name="TrailerLabel" Text="TRAILER" VerticalAlignment="Center"/></StackPanel>
      </Button>
+     <Button x:Name="ShareButton" Style="{StaticResource NeonButton}" Visibility="Collapsed" Width="64" Padding="0,15" Click="Share_Click" BorderBrush="{StaticResource AgViolet}" ToolTipService.ToolTip="Share this game">
+      <FontIcon Glyph="&#xE72D;" FontFamily="{StaticResource AgIcons}" FontSize="20"/>
+     </Button>
      </StackPanel>
      <Border Grid.Row="5" Margin="0,14,0,0" Background="#B30B0820" BorderBrush="#33FFC14D" BorderThickness="1" CornerRadius="14" Padding="18,12" VerticalAlignment="Stretch" MinHeight="96">
       <Grid RowSpacing="8">
@@ -1228,6 +1231,20 @@
     </Button>
    </Grid>
   </Viewbox>
+  </Grid>
+
+  <!-- ===== Share a game (MainWindow.Share.cs): native card, opens share links in the browser ===== -->
+  <Grid x:Name="ShareLayer" Visibility="Collapsed" Background="#B3050312" Tapped="ShareLayer_Tapped">
+   <Border Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource AgCardSolid}" BorderBrush="{StaticResource AgViolet}" BorderThickness="2" CornerRadius="24" Padding="30,26,30,22" Tapped="ShareCard_Tapped">
+    <StackPanel Spacing="10">
+     <Rectangle Height="4" RadiusX="2" RadiusY="2" Width="110" HorizontalAlignment="Center" Fill="{StaticResource AgNeonGradient}" Margin="0,0,0,6"/>
+     <TextBlock Text="SHARE" HorizontalAlignment="Center" Foreground="{StaticResource AgNeonGradient}" FontFamily="{StaticResource AgDisplay}" FontSize="30"/>
+     <TextBlock x:Name="ShareGameName" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource PixelLabel}" FontSize="9" Foreground="{StaticResource AgCyan}" Margin="0,0,0,8"/>
+     <StackPanel x:Name="ShareTargets" Spacing="8"/>
+     <TextBlock x:Name="ShareStatus" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgGreen}" Margin="0,4,0,0"/>
+     <TextBlock Text="D-PAD  NAVIGATE     A  SELECT     B  CLOSE" Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgDim}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+    </StackPanel>
+   </Border>
   </Grid>
 
   <!-- ===== Splash + welcome / sign-in ===== -->

@@ -15,7 +15,7 @@ namespace ArcadeGridz.App;
 
 public sealed partial class MainWindow : Window
 {
-    enum LauncherFocus { Categories, Games, Scores, Storyboards, Shop, Options, Testing, Exit, GameGrid, Play, SignIn, Player, Trailer, Update }
+    enum LauncherFocus { Categories, Games, Scores, Storyboards, Shop, Options, Testing, Exit, GameGrid, Play, SignIn, Player, Trailer, Update, Share }
     enum StartupFocus { Email, Google, Guest, Terms, Privacy }
     const string TermsUrl = "https://arcadegridz.com/terms/";
     const string PrivacyUrl = "https://arcadegridz.com/privacy/";
@@ -468,7 +468,7 @@ public sealed partial class MainWindow : Window
         catch (OperationCanceledException) { }
     }
 
-    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { SyncTilePlay(); if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
+    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { SyncTilePlay(); SyncShareButton(); if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
     // A mouse/touch click only picks the game; launching is the PLAY button's job
     // (controller A / Enter on a tile moves focus to the details panel via HandleLauncherAction).
     void GameGrid_ItemClick(object sender, ItemClickEventArgs e)
@@ -577,6 +577,7 @@ public sealed partial class MainWindow : Window
         Panel.Visibility = Visibility.Collapsed;
         ScoresLayer.Visibility = Visibility.Collapsed;
         ShopLayer.Visibility = Visibility.Collapsed;
+        ShareLayer.Visibility = Visibility.Collapsed;
         if (startupOpen && WelcomePanel.Visibility == Visibility.Visible)
         {
             // back on the floating sign-in card (e.g. cancelled email sign-in)
@@ -599,6 +600,7 @@ public sealed partial class MainWindow : Window
         // GamepadService is driven by a DispatcherQueueTimer, so this already runs
         // on the UI thread. Handling it directly avoids a second queued UI hop.
         if (!gameOpen) audio?.Nav(action);
+        if (ShareLayer.Visibility == Visibility.Visible) { HandleShareAction(action); return; }
         if (DailyLayer.Visibility == Visibility.Visible)
         {
             if (action == PadAction.A) DailyPrimary();
@@ -783,6 +785,7 @@ public sealed partial class MainWindow : Window
                 case LauncherFocus.Trailer:
                     if (GameGrid.SelectedItem is GameEntry tg) { if (IsLibraryItem(tg)) OpenEditor(tg); else await LaunchTrailer(tg); }
                     break;
+                case LauncherFocus.Share: OpenShare(); break;
             }
             return;
         }
@@ -799,13 +802,22 @@ public sealed partial class MainWindow : Window
         if (launcherFocus == LauncherFocus.Play)
         {
             if (action == PadAction.Right && TrailerButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Trailer);
+            else if (action == PadAction.Right && ShareButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Share);
             else if (action == PadAction.Up || action == PadAction.Left) SetLauncherFocus(LauncherFocus.GameGrid);
+            else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
+            return;
+        }
+        if (launcherFocus == LauncherFocus.Share)
+        {
+            if (action == PadAction.Left) SetLauncherFocus(TrailerButton.Visibility == Visibility.Visible ? LauncherFocus.Trailer : LauncherFocus.Play);
+            else if (action == PadAction.Up) SetLauncherFocus(LauncherFocus.GameGrid);
             else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
             return;
         }
         if (launcherFocus == LauncherFocus.Trailer)
         {
-            if (action == PadAction.Left) SetLauncherFocus(LauncherFocus.Play);
+            if (action == PadAction.Right && ShareButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Share);
+            else if (action == PadAction.Left) SetLauncherFocus(LauncherFocus.Play);
             else if (action == PadAction.Up) SetLauncherFocus(LauncherFocus.GameGrid);
             else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
             return;
@@ -892,7 +904,7 @@ public sealed partial class MainWindow : Window
         launcherFocus = target;
         if (target != LauncherFocus.Player) SetVolumeAdjust(false);
         UpdateTileHighlight();
-        UpdateDetailsFocus(target is LauncherFocus.Play or LauncherFocus.Trailer);
+        UpdateDetailsFocus(target is LauncherFocus.Play or LauncherFocus.Trailer or LauncherFocus.Share);
         Control control = target switch
         {
             LauncherFocus.Categories => NextCategoryButton,
@@ -906,6 +918,7 @@ public sealed partial class MainWindow : Window
             LauncherFocus.Play => PlayButton,
             LauncherFocus.Update => UpdateReadyButton,
             LauncherFocus.Trailer => TrailerButton,
+            LauncherFocus.Share => ShareButton,
             LauncherFocus.SignIn => account is not null ? AccountButton : SignInButton,
             LauncherFocus.Player => PlayerControls[Math.Clamp(playerIndex, 0, PlayerControls.Length - 1)],
             _ => GameGrid
@@ -1160,6 +1173,12 @@ public sealed partial class MainWindow : Window
             if (e.Key == VirtualKey.Escape) { UpdateLater_Click(this, new RoutedEventArgs()); e.Handled = true; }
             else if (e.Key is VirtualKey.Up or VirtualKey.Left) { UpdateNowButton.Focus(FocusState.Keyboard); e.Handled = true; }
             else if (e.Key is VirtualKey.Down or VirtualKey.Right) { UpdateLaterButton.Focus(FocusState.Keyboard); e.Handled = true; }
+            return;
+        }
+        if (ShareLayer.Visibility == Visibility.Visible && !gameOpen)
+        {
+            PadAction? sa = e.Key switch { VirtualKey.Up => PadAction.Up, VirtualKey.Down => PadAction.Down, VirtualKey.Enter or VirtualKey.Space => PadAction.A, VirtualKey.Escape => PadAction.B, _ => null };
+            if (sa is { } act) { HandleShareAction(act); e.Handled = true; }
             return;
         }
         if (DailyLayer.Visibility == Visibility.Visible)
@@ -2651,7 +2670,7 @@ public sealed partial class MainWindow : Window
     void UpdateTileHighlight()
     {
         if (GameGrid.SelectedItem is null || GameGrid.ContainerFromItem(GameGrid.SelectedItem) is not GridViewItem tile) return;
-        var lit = launcherFocus is LauncherFocus.GameGrid or LauncherFocus.Play or LauncherFocus.Trailer;
+        var lit = launcherFocus is LauncherFocus.GameGrid or LauncherFocus.Play or LauncherFocus.Trailer or LauncherFocus.Share;
         VisualStateManager.GoToState(tile, lit ? "Selected" : "Normal", true);
     }
 
