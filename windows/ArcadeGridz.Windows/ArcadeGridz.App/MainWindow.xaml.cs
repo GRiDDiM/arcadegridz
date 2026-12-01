@@ -502,11 +502,15 @@ public sealed partial class MainWindow : Window
         if (!HasTrailer(g)) return;
         EnsureWebRuntime().TrailerNext = true;
         StartupLog.Write("runtime", $"Trailer id={g.Id}");
+        pendingTrailerReturn = true;
         await Launch(g);
     }
 
+    // a trailer ends by closing the game; land back on that game's details panel (TRAILER button), not the game grid
+    bool pendingTrailerReturn, returnToTrailer;
     async Task Launch(GameEntry g)
     {
+        returnToTrailer = pendingTrailerReturn; pendingTrailerReturn = false;
         if (IsAddCard(g)) { OpenNewEditor(album: ReferenceEquals(g, AddAlbumCard)); return; }
         if (LocalLibraryService.IsLocal(g)) { LaunchLocal(g); return; }
         if (IsAlbum(g))
@@ -591,8 +595,9 @@ public sealed partial class MainWindow : Window
         {
             if (floating) SetFloating(false);
             Launcher.Visibility = Visibility.Visible;
-            SetLauncherFocus(LauncherFocus.GameGrid);
+            SetLauncherFocus(returnToTrailer && GameGrid.SelectedItem is GameEntry tg && HasTrailer(tg) ? LauncherFocus.Trailer : LauncherFocus.GameGrid);
         }
+        returnToTrailer = false;
         QueueCatalogCheck();
         if (!TryShowDaily()) CheckDailyRewards();
     }
