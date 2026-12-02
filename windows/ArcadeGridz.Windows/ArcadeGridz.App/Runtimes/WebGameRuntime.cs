@@ -270,6 +270,20 @@ public sealed class WebGameRuntime(WebView2 view, bool disableGpu = false, strin
         catch (Exception ex) { StartupLog.Exception("Forward wheel to game", ex); }
     }
 
+    /// <summary>Sends the state of a raw (non-XInput) controller to the page. apphost.js exposes it through
+    /// navigator.getGamepads() as a standard-layout pad, so every web game sees the same pad the launcher does.</summary>
+    public void PostHostPad(bool[] buttons, double x, double y)
+    {
+        if (!ready) return;
+        try
+        {
+            var bits = new char[buttons.Length];
+            for (var i = 0; i < buttons.Length; i++) bits[i] = buttons[i] ? '1' : '0';
+            view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "host-pad", b = new string(bits), x, y }));
+        }
+        catch (Exception ex) { StartupLog.Exception("Forward controller to game", ex); }
+    }
+
     public async Task ExitAsync()
     {
         if (!ready) { Exited?.Invoke(this, EventArgs.Empty); return; }

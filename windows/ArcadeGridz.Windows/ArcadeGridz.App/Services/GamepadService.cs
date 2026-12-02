@@ -44,6 +44,19 @@ public sealed class GamepadService : IDisposable
 
     public event Action<PadAction>? Pressed;
 
+    /// <summary>The live state of a RAW (non-XInput) controller in the web "standard" gamepad layout: 16 buttons
+    /// (0 bottom face, 1 right face, 2 left face, 3 top face, 4 LB, 5 RB, 6 LT, 7 RT, 8 select, 9 start, 12-15 d-pad
+    /// up/down/left/right) plus the left stick (-1..1). WebView2's own Gamepad API does not see every generic
+    /// Bluetooth / DirectInput pad that Windows.Gaming.Input does, so the launcher worked and the games did not.
+    /// MainWindow forwards this to the open web game, where apphost.js presents it as a standard gamepad.
+    /// Raised on change and at least twice a second while a raw pad is connected. XInput pads never raise it
+    /// (the page already sees those).</summary>
+    public event Action<bool[], double, double>? HostPad;
+    readonly bool[] hostButtons = new bool[16];
+    readonly bool[] hostSent = new bool[16];
+    double hostSentX, hostSentY;
+    long hostSentAt;
+
     public GamepadService(DispatcherQueue queue)
     {
         timer = queue.CreateTimer();
@@ -188,7 +201,51 @@ public sealed class GamepadService : IDisposable
                 StartupLog.Write("controller", $"raw button pressed: index={i}; label={raw.GetButtonLabel(i)}");
         }
 
+        PublishHostPad(up, down, left, right);
+
         Array.Copy(rawButtons, previousRawButtons, rawButtons.Length);
+    }
+
+    void PublishHostPad(bool up, bool down, bool left, bool right)
+    {
+        if (HostPad is null) return;
+        var b = hostButtons;
+        Array.Clear(b);
+        // face buttons: the same confirm/back the launcher uses (rawA = right face, rawB = bottom face)
+        b[1] = IsPressed(rawButtons, rawA);
+        b[0] = IsPressed(rawButtons, rawB);
+        var snes = rawA == 0;
+        b[2] = IsPressed(rawButtons, snes ? 3 : 2);
+        b[3] = IsPressed(rawButtons, snes ? 2 : 3);
+        b[4] = IsPressed(rawButtons, 4);
+        b[5] = IsPressed(rawButtons, 5);
+        if (rawButtons.Length >= 10)
+        {
+            b[6] = IsPressed(rawButtons, 6); b[7] = IsPressed(rawButtons, 7);
+            b[8] = IsPressed(rawButtons, 8); b[9] = IsPressed(rawButtons, 9);
+            b[10] = IsPressed(rawButtons, 10); b[11] = IsPressed(rawButtons, 11);
+        }
+        else
+        {
+            b[8] = IsPressed(rawButtons, 6); b[9] = IsPressed(rawButtons, 7);
+        }
+        b[12] = up; b[13] = down; b[14] = left; b[15] = right;
+        // a pad with a hat switch keeps its d-pad there, so axes 0/1 are a real left stick; without one the axes ARE the d-pad
+        double x = 0, y = 0;
+        if (rawSwitches.Length > 0 && rawAxes.Length >= 2)
+        {
+            x = Math.Clamp((rawAxes[0] - 0.5) * 2, -1, 1);
+            y = Math.Clamp((rawAxes[1] - 0.5) * 2, -1, 1);
+            if (Math.Abs(x) < 0.12) x = 0;
+            if (Math.Abs(y) < 0.12) y = 0;
+        }
+        var now = Environment.TickCount64;
+        var changed = Math.Abs(x - hostSentX) > 0.02 || Math.Abs(y - hostSentY) > 0.02;
+        for (var i = 0; i < 16 && !changed; i++) changed = b[i] != hostSent[i];
+        if (!changed && now - hostSentAt < 400) return;
+        Array.Copy(b, hostSent, 16);
+        hostSentX = x; hostSentY = y; hostSentAt = now;
+        HostPad?.Invoke((bool[])b.Clone(), x, y);
     }
 
     // shift a re-centred axis back so its new rest value reads as 0.5

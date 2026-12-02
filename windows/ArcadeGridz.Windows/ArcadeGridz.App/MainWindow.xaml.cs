@@ -216,6 +216,8 @@ public sealed partial class MainWindow : Window
             {
                 pads = new GamepadService(DispatcherQueue);
                 pads.Pressed += PadPressed;
+                // generic pads WebView2 cannot see: hand their state to the open web game (ignored unless a game is up)
+                pads.HostPad += (b, x, y) => { if (gameOpen && !signInPanelOpen && web is not null && ReferenceEquals(active, web)) web.PostHostPad(b, x, y); };
                 StartupLog.Write("gamepad", "Polling initialized");
             }
             catch (Exception ex)
