@@ -334,6 +334,8 @@ public sealed partial class MainWindow : Window
             // Playable controls launch authorization and is checked again at launch.
             all.AddRange(result.Catalog.Games);
             all.AddRange(library.GameEntries()); // the player's own PC games / ROMs (MY LIBRARY)
+            await EnsureGameAccessAsync();
+            ApplyGuestLocks();
             if (!quiet) NetworkState.Text = result.Offline ? "OFFLINE CACHE" : "GRID ONLINE • " + result.Catalog.Version;
             StartupLog.Write("catalog", $"Loaded version={result.Catalog.Version}; games={result.Catalog.Games.Count}; offline={result.Offline}; quiet={quiet}");
             BuildCategories();
@@ -450,7 +452,8 @@ public sealed partial class MainWindow : Window
         HeroStatusChip.Visibility = Visibility.Visible;
         HeroDescription.Text = g.Description;
         PlayButton.IsEnabled = g.Playable;
-        PlayLabel.Text = g.Playable ? "PLAY" : "UNAVAILABLE";
+        PlayLabel.Text = g.Playable ? (g.SignInLocked ? "SIGN IN TO PLAY" : "PLAY") : "UNAVAILABLE";
+        if (g.Playable && g.SignInLocked) { HeroStatus.Text = "LOCKED · SIGN IN TO PLAY"; HeroStatus.Foreground = HeroStatusChip.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgGold"]; }
         TrailerButton.Visibility = HasTrailer(g) ? Visibility.Visible : Visibility.Collapsed;
         if (launcherFocus == LauncherFocus.Trailer && !HasTrailer(g)) SetLauncherFocus(LauncherFocus.Play);
         ScoreList.ItemsSource = null;
@@ -500,6 +503,7 @@ public sealed partial class MainWindow : Window
     async Task LaunchTrailer(GameEntry g)
     {
         if (!HasTrailer(g)) return;
+        if (g.SignInLocked && account is null) { ShowLockPrompt(g, trailer: true); return; }
         EnsureWebRuntime().TrailerNext = true;
         StartupLog.Write("runtime", $"Trailer id={g.Id}");
         pendingTrailerReturn = true;
@@ -513,6 +517,7 @@ public sealed partial class MainWindow : Window
         returnToTrailer = pendingTrailerReturn; pendingTrailerReturn = false;
         if (IsAddCard(g)) { OpenNewEditor(album: ReferenceEquals(g, AddAlbumCard)); return; }
         if (LocalLibraryService.IsLocal(g)) { LaunchLocal(g); return; }
+        if (g.SignInLocked && account is null) { EnsureWebRuntime().TrailerNext = false; returnToTrailer = false; ShowLockPrompt(g, trailer: false); return; }
         if (IsAlbum(g))
         {
             if (music is null) return;
@@ -584,6 +589,7 @@ public sealed partial class MainWindow : Window
         ScoresLayer.Visibility = Visibility.Collapsed;
         ShopLayer.Visibility = Visibility.Collapsed;
         ShareLayer.Visibility = Visibility.Collapsed;
+        LockLayer.Visibility = Visibility.Collapsed;
         if (startupOpen && WelcomePanel.Visibility == Visibility.Visible)
         {
             // back on the floating sign-in card (e.g. cancelled email sign-in)
@@ -607,6 +613,7 @@ public sealed partial class MainWindow : Window
         // GamepadService is driven by a DispatcherQueueTimer, so this already runs
         // on the UI thread. Handling it directly avoids a second queued UI hop.
         if (!gameOpen) audio?.Nav(action);
+        if (LockLayer.Visibility == Visibility.Visible) { HandleLockAction(action); return; }
         if (ShareLayer.Visibility == Visibility.Visible) { HandleShareAction(action); return; }
         if (DailyLayer.Visibility == Visibility.Visible)
         {
@@ -1185,6 +1192,12 @@ public sealed partial class MainWindow : Window
             else if (e.Key is VirtualKey.Down or VirtualKey.Right) { UpdateLaterButton.Focus(FocusState.Keyboard); e.Handled = true; }
             return;
         }
+        if (LockLayer.Visibility == Visibility.Visible && !gameOpen)
+        {
+            PadAction? la = e.Key switch { VirtualKey.Left => PadAction.Left, VirtualKey.Right => PadAction.Right, VirtualKey.Up => PadAction.Up, VirtualKey.Down => PadAction.Down, VirtualKey.Enter or VirtualKey.Space => PadAction.A, VirtualKey.Escape => PadAction.B, _ => null };
+            if (la is { } act) { HandleLockAction(act); e.Handled = true; }
+            return;
+        }
         if (ShareLayer.Visibility == Visibility.Visible && !gameOpen)
         {
             PadAction? sa = e.Key switch { VirtualKey.Up => PadAction.Up, VirtualKey.Down => PadAction.Down, VirtualKey.Enter or VirtualKey.Space => PadAction.A, VirtualKey.Escape => PadAction.B, _ => null };
@@ -1643,7 +1656,7 @@ public sealed partial class MainWindow : Window
         account = a is null || string.IsNullOrWhiteSpace(a.Name) && string.IsNullOrWhiteSpace(a.Username) ? null : a;
         var signedIn = account is not null;
         // Signing in or out can change the game list (owner-only games), so re-check the catalog.
-        if (signedIn != catalogSignedIn) { catalogSignedIn = signedIn; if (all.Count > 0) _ = RefreshCatalog(true); }
+        if (signedIn != catalogSignedIn) { catalogSignedIn = signedIn; if (all.Count > 0) { RefreshGuestLocks(); _ = RefreshCatalog(true); } }
         SignInButton.Visibility = signedIn ? Visibility.Collapsed : Visibility.Visible;
         AccountButton.Visibility = signedIn ? Visibility.Visible : Visibility.Collapsed;
         if (signedIn)

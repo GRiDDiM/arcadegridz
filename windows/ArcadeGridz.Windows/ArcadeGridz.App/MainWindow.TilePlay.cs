@@ -34,6 +34,13 @@ public sealed partial class MainWindow
         if (FindChild<Button>(container) is not { } play) return;
         var show = g is not null && ReferenceEquals(GameGrid.SelectedItem, g) && g.Playable && !IsAddCard(g);
         play.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (show && play.Content is FontIcon icon)
+        {
+            var locked = g!.SignInLocked && account is null;
+            icon.Glyph = locked ? "\uE72E" : "\uE768";
+            icon.Margin = new Thickness(locked ? 0 : 6, 0, 0, 0);
+            ToolTipService.SetToolTip(play, locked ? "Sign in to play" : "Play");
+        }
     }
 
     async void TilePlay_Click(object sender, RoutedEventArgs e)

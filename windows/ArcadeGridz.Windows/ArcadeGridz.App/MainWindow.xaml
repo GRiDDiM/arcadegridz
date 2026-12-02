@@ -437,6 +437,9 @@
          <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D9050312" BorderBrush="{StaticResource AgRed}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="12" Visibility="{x:Bind local:UiTheme.LockedVisibility(Playable)}">
           <TextBlock Text="LOCKED" Foreground="{StaticResource AgRed}" FontFamily="{StaticResource AgPixel}" FontSize="8"/>
          </Border>
+         <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D9050312" BorderBrush="{StaticResource AgGold}" BorderThickness="1" CornerRadius="6" Padding="7,4" Margin="12" Visibility="{x:Bind local:UiTheme.SignInLockVisibility(Playable, SignInLocked)}" ToolTipService.ToolTip="Sign in to play">
+          <StackPanel Orientation="Horizontal" Spacing="5"><FontIcon Glyph="&#xE72E;" FontFamily="{StaticResource AgIcons}" FontSize="10" Foreground="{StaticResource AgGold}"/><TextBlock Text="SIGN IN" Foreground="{StaticResource AgGold}" FontFamily="{StaticResource AgPixel}" FontSize="8" VerticalAlignment="Center"/></StackPanel>
+         </Border>
          <StackPanel VerticalAlignment="Bottom" Margin="14,0,14,14" Spacing="6">
           <TextBlock Text="{x:Bind local:UiTheme.Upper(Genre)}" Foreground="{StaticResource AgCyan}" FontFamily="{StaticResource AgPixel}" FontSize="7" TextTrimming="CharacterEllipsis"/>
           <Grid>
@@ -1234,6 +1237,24 @@
     </Button>
    </Grid>
   </Viewbox>
+  </Grid>
+
+  <!-- ===== Locked game: sign in to play (MainWindow.GameLock.cs) ===== -->
+  <Grid x:Name="LockLayer" Visibility="Collapsed" Background="#B3050312" Tapped="LockLayer_Tapped">
+   <Border Width="470" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource AgCardSolid}" BorderBrush="{StaticResource AgMagenta}" BorderThickness="2" CornerRadius="24" Padding="32,26,32,24" Tapped="LockCard_Tapped">
+    <StackPanel Spacing="12">
+     <FontIcon Glyph="&#xE72E;" FontFamily="{StaticResource AgIcons}" FontSize="40" Foreground="{StaticResource AgGold}" HorizontalAlignment="Center"/>
+     <TextBlock x:Name="LockTitle" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource AgNeonGradient}" FontFamily="{StaticResource AgDisplay}" FontSize="28"/>
+     <TextBlock x:Name="LockBody" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontFamily="{StaticResource AgBody}" FontSize="16" LineHeight="23" Foreground="{StaticResource AgMuted}"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="14" Margin="0,8,0,0">
+      <Button x:Name="LockSignInButton" Style="{StaticResource PlayButton}" MinWidth="220" Click="LockSignIn_Click" IsTabStop="False">
+       <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE77B;" FontFamily="{StaticResource AgIcons}" FontSize="16"/><TextBlock Text="SIGN IN TO PLAY" VerticalAlignment="Center"/></StackPanel>
+      </Button>
+      <Button x:Name="LockLaterButton" Style="{StaticResource NeonButton}" MinWidth="140" Click="LockLater_Click" IsTabStop="False"><TextBlock Text="NOT NOW"/></Button>
+     </StackPanel>
+     <TextBlock Text="A  SELECT     B  CLOSE" Style="{StaticResource PixelLabel}" FontSize="8" Foreground="{StaticResource AgDim}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+    </StackPanel>
+   </Border>
   </Grid>
 
   <!-- ===== Share a game (MainWindow.Share.cs): native card, opens share links in the browser ===== -->

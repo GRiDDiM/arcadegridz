@@ -21,6 +21,8 @@ public sealed class GameEntry
     [JsonPropertyName("playable")] public bool Playable { get; set; }
     [JsonPropertyName("trailer")] public bool Trailer { get; set; } // the site can play a trailer for this game (launch URL + &trailer=1)
     [JsonPropertyName("runtime")] public RuntimeSpec Runtime { get; set; } = new();
+    /// <summary>Guest lock (site game-access.json): not signed in and not a guest game. Set by MainWindow.GameLock.</summary>
+    [JsonIgnore] public bool SignInLocked { get; set; }
 }
 public sealed class RuntimeSpec
 {
