@@ -401,7 +401,7 @@ public sealed partial class MainWindow : Window
         visible.Clear();
         if (albumMode) foreach (var g in albumEntries) visible.Add(g);
         else foreach (var g in OrderForBrowser(all.Where(g => Listed(g) &&
-                 (storyMode ? IsStoryboard(g) : !IsStoryboard(g) && (cat == "ALL GAMES" || (cat == FavoritesCategory ? g.Favorite : g.Category.Equals(cat, StringComparison.OrdinalIgnoreCase))))))))
+                 (storyMode ? IsStoryboard(g) : !IsStoryboard(g) && (cat == "ALL GAMES" || (cat == FavoritesCategory ? g.Favorite : g.Category.Equals(cat, StringComparison.OrdinalIgnoreCase)))))))
             visible.Add(g);
         InsertAddCard();
         if (albumMode) MusicAlbumButton.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgMagenta"];
