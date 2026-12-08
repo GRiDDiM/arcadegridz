@@ -19,6 +19,11 @@ public sealed class GameEntry
     [JsonPropertyName("mark")] public string Mark { get; set; } = "";
     [JsonPropertyName("potato")] public bool Potato { get; set; }
     [JsonPropertyName("playable")] public bool Playable { get; set; }
+    [JsonPropertyName("released")] public string Released { get; set; } = "";
+    /// <summary>Marked as a favourite by the player (settings.Favorites). Favourites get a gold star and sort right after the newest game.</summary>
+    [JsonIgnore] public bool Favorite { get; set; }
+    /// <summary>The newest ArcadeGridz release in the current list; always takes the first game slot.</summary>
+    [JsonIgnore] public bool Newest { get; set; }
     [JsonPropertyName("trailer")] public bool Trailer { get; set; } // the site can play a trailer for this game (launch URL + &trailer=1)
     [JsonPropertyName("runtime")] public RuntimeSpec Runtime { get; set; } = new();
     /// <summary>Guest lock (site game-access.json): not signed in and not a guest game. Set by MainWindow.GameLock.</summary>

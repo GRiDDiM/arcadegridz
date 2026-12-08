@@ -43,7 +43,7 @@ public sealed partial class MainWindow
     void PulseFocusedDetailsButton()
     {
         StopButtonPulse();
-        var button = launcherFocus == LauncherFocus.Trailer ? TrailerButton : launcherFocus == LauncherFocus.Share ? ShareButton : PlayButton;
+        var button = launcherFocus == LauncherFocus.Trailer ? TrailerButton : launcherFocus == LauncherFocus.Share ? ShareButton : launcherFocus == LauncherFocus.Favorite ? FavoriteButton : PlayButton;
         if (button.RenderTransform is not ScaleTransform scale)
         {
             scale = new ScaleTransform();
@@ -70,7 +70,7 @@ public sealed partial class MainWindow
     {
         try { buttonPulse?.Stop(); } catch { }
         buttonPulse = null;
-        foreach (var b in new[] { PlayButton, TrailerButton })
+        foreach (var b in new[] { PlayButton, TrailerButton, FavoriteButton, ShareButton })
             if (b.RenderTransform is ScaleTransform s) { s.ScaleX = 1; s.ScaleY = 1; }
     }
 }

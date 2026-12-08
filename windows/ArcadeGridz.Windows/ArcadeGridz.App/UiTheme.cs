@@ -33,6 +33,7 @@ public static class UiTheme
     public static double DimIfEmpty(bool has) => has ? 1.0 : 0.55;
     public static string Upper(string? value) => (value ?? "").ToUpperInvariant();
     public static double PlayableOpacity(bool playable) => playable ? 1.0 : 0.55;
+    public static Visibility BoolVisibility(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
     public static Visibility LockedVisibility(bool playable) => playable ? Visibility.Collapsed : Visibility.Visible;
     public static Visibility SignInLockVisibility(bool playable, bool signInLocked) => playable && signInLocked ? Visibility.Visible : Visibility.Collapsed;
     public static Visibility TagVisibility(string? tag) => string.IsNullOrEmpty(tag) ? Visibility.Collapsed : Visibility.Visible;

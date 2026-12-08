@@ -434,6 +434,12 @@
          <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#D9050312" BorderBrush="{x:Bind local:UiTheme.StatusBrush(Status)}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="12">
           <TextBlock Text="{x:Bind local:UiTheme.Upper(Status)}" Foreground="{x:Bind local:UiTheme.StatusBrush(Status)}" FontFamily="{StaticResource AgPixel}" FontSize="8"/>
          </Border>
+         <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#D9050312" BorderBrush="{StaticResource AgMagenta}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="12,44,12,12" Visibility="{x:Bind local:UiTheme.BoolVisibility(Newest)}" ToolTipService.ToolTip="The newest game on ArcadeGridz">
+          <TextBlock Text="NEWEST" Foreground="{StaticResource AgMagenta}" FontFamily="{StaticResource AgPixel}" FontSize="8"/>
+         </Border>
+         <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D9050312" BorderBrush="{StaticResource AgGold}" BorderThickness="1" CornerRadius="16" Width="32" Height="32" Margin="12" Visibility="{x:Bind local:UiTheme.BoolVisibility(Favorite)}" ToolTipService.ToolTip="One of your favourites">
+          <FontIcon Glyph="&#xE735;" FontFamily="{StaticResource AgIcons}" FontSize="14" Foreground="{StaticResource AgGold}"/>
+         </Border>
          <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D9050312" BorderBrush="{StaticResource AgRed}" BorderThickness="1" CornerRadius="6" Padding="8,5" Margin="12" Visibility="{x:Bind local:UiTheme.LockedVisibility(Playable)}">
           <TextBlock Text="LOCKED" Foreground="{StaticResource AgRed}" FontFamily="{StaticResource AgPixel}" FontSize="8"/>
          </Border>
@@ -459,7 +465,7 @@
      </GridView.ItemTemplate>
     </GridView>
      <!-- list scrollbar: shows how far down the game list you are; drag the thumb or click the track (MainWindow.GridScroll.cs) -->
-     <Grid x:Name="GridScrollTrack" Grid.Column="1" Width="18" Margin="18,16,6,16" Background="Transparent" Visibility="Collapsed"
+     <Grid x:Name="GridScrollTrack" Grid.Column="1" Width="18" Margin="34,16,8,16" Background="Transparent" Visibility="Collapsed"
            PointerPressed="GridScroll_PointerPressed" PointerMoved="GridScroll_PointerMoved" PointerReleased="GridScroll_PointerReleased" PointerCaptureLost="GridScroll_PointerCaptureLost"
            ToolTipService.ToolTip="Drag to scroll the game list">
       <Border CornerRadius="7" Background="{StaticResource AgCardSolid}" BorderBrush="{StaticResource AgCyan}" BorderThickness="1" Opacity="0.55"/>
@@ -514,6 +520,9 @@
      </Button>
      <Button x:Name="TrailerButton" Style="{StaticResource NeonButton}" Visibility="Collapsed" MinWidth="170" Click="Trailer_Click" BorderBrush="{StaticResource AgMagenta}">
       <StackPanel Orientation="Horizontal" Spacing="12"><FontIcon x:Name="TrailerIcon" Glyph="&#xE714;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock x:Name="TrailerLabel" Text="TRAILER" VerticalAlignment="Center"/></StackPanel>
+     </Button>
+     <Button x:Name="FavoriteButton" Style="{StaticResource NeonButton}" Visibility="Collapsed" Width="64" Padding="0,15" Click="Favorite_Click" BorderBrush="{StaticResource AgGold}" ToolTipService.ToolTip="Add to your favourites">
+      <FontIcon x:Name="FavoriteIcon" Glyph="&#xE734;" FontFamily="{StaticResource AgIcons}" FontSize="20" Foreground="{StaticResource AgGold}"/>
      </Button>
      <Button x:Name="ShareButton" Style="{StaticResource NeonButton}" Visibility="Collapsed" Width="64" Padding="0,15" Click="Share_Click" BorderBrush="{StaticResource AgViolet}" ToolTipService.ToolTip="Share this game">
       <FontIcon Glyph="&#xE72D;" FontFamily="{StaticResource AgIcons}" FontSize="20"/>

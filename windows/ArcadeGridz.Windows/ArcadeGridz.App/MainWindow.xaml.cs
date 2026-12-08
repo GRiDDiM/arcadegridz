@@ -15,7 +15,7 @@ namespace ArcadeGridz.App;
 
 public sealed partial class MainWindow : Window
 {
-    enum LauncherFocus { Categories, Games, Scores, Storyboards, Shop, Options, Testing, Exit, GameGrid, Play, SignIn, Player, Trailer, Update, Share }
+    enum LauncherFocus { Categories, Games, Scores, Storyboards, Shop, Options, Testing, Exit, GameGrid, Play, SignIn, Player, Trailer, Update, Share, Favorite }
     enum StartupFocus { Email, Google, Guest, Terms, Privacy }
     const string TermsUrl = "https://arcadegridz.com/terms/";
     const string PrivacyUrl = "https://arcadegridz.com/privacy/";
@@ -388,6 +388,8 @@ public sealed partial class MainWindow : Window
     {
         categories.Clear();
         categories.Add("ALL GAMES");
+        foreach (var g in all) g.Favorite = settings.Favorites.Contains(g.Id);
+        if (all.Any(g => g.Favorite && Listed(g) && !IsStoryboard(g))) categories.Add(FavoritesCategory);
         categories.AddRange(all.Where(g => Listed(g) && !IsStoryboard(g)).Select(g => g.Category.ToUpperInvariant()).Where(x => x.Length > 0).Distinct().Order());
         categoryIndex = Math.Min(categoryIndex, categories.Count - 1);
     }
@@ -398,8 +400,8 @@ public sealed partial class MainWindow : Window
         CategoryLabel.Text = cat;
         visible.Clear();
         if (albumMode) foreach (var g in albumEntries) visible.Add(g);
-        else foreach (var g in all.Where(g => Listed(g) &&
-                 (storyMode ? IsStoryboard(g) : !IsStoryboard(g) && (cat == "ALL GAMES" || g.Category.Equals(cat, StringComparison.OrdinalIgnoreCase)))))
+        else foreach (var g in OrderForBrowser(all.Where(g => Listed(g) &&
+                 (storyMode ? IsStoryboard(g) : !IsStoryboard(g) && (cat == "ALL GAMES" || (cat == FavoritesCategory ? g.Favorite : g.Category.Equals(cat, StringComparison.OrdinalIgnoreCase))))))))
             visible.Add(g);
         InsertAddCard();
         if (albumMode) MusicAlbumButton.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgMagenta"];
@@ -475,7 +477,7 @@ public sealed partial class MainWindow : Window
         catch (OperationCanceledException) { }
     }
 
-    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { SyncTilePlay(); SyncShareButton(); if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
+    void GameGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { SyncTilePlay(); SyncShareButton(); SyncFavoriteButton(); if (GameGrid.SelectedItem is GameEntry g) _ = ShowHero(g); }
     // A mouse/touch click only picks the game; launching is the PLAY button's job
     // (controller A / Enter on a tile moves focus to the details panel via HandleLauncherAction).
     void GameGrid_ItemClick(object sender, ItemClickEventArgs e)
@@ -815,26 +817,17 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (launcherFocus == LauncherFocus.Play)
+        if (launcherFocus is LauncherFocus.Play or LauncherFocus.Trailer or LauncherFocus.Favorite or LauncherFocus.Share)
         {
-            if (action == PadAction.Right && TrailerButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Trailer);
-            else if (action == PadAction.Right && ShareButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Share);
-            else if (action == PadAction.Up || action == PadAction.Left) SetLauncherFocus(LauncherFocus.GameGrid);
-            else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
-            return;
-        }
-        if (launcherFocus == LauncherFocus.Share)
-        {
-            if (action == PadAction.Left) SetLauncherFocus(TrailerButton.Visibility == Visibility.Visible ? LauncherFocus.Trailer : LauncherFocus.Play);
-            else if (action == PadAction.Up) SetLauncherFocus(LauncherFocus.GameGrid);
-            else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
-            return;
-        }
-        if (launcherFocus == LauncherFocus.Trailer)
-        {
-            if (action == PadAction.Right && ShareButton.Visibility == Visibility.Visible) SetLauncherFocus(LauncherFocus.Share);
-            else if (action == PadAction.Left) SetLauncherFocus(LauncherFocus.Play);
-            else if (action == PadAction.Up) SetLauncherFocus(LauncherFocus.GameGrid);
+            // details row, left to right: PLAY, TRAILER, FAVORITE, SHARE (hidden ones are skipped)
+            var row = new List<LauncherFocus> { LauncherFocus.Play };
+            if (TrailerButton.Visibility == Visibility.Visible) row.Add(LauncherFocus.Trailer);
+            if (FavoriteButton.Visibility == Visibility.Visible) row.Add(LauncherFocus.Favorite);
+            if (ShareButton.Visibility == Visibility.Visible) row.Add(LauncherFocus.Share);
+            var at = Math.Max(0, row.IndexOf(launcherFocus));
+            if (action == PadAction.Right && at < row.Count - 1) SetLauncherFocus(row[at + 1]);
+            else if (action == PadAction.Left && at > 0) SetLauncherFocus(row[at - 1]);
+            else if (action == PadAction.Up || (action == PadAction.Left && at == 0)) SetLauncherFocus(LauncherFocus.GameGrid);
             else if (action == PadAction.Down) SetLauncherFocus(LauncherFocus.Player);
             return;
         }
@@ -935,6 +928,7 @@ public sealed partial class MainWindow : Window
             LauncherFocus.Update => UpdateReadyButton,
             LauncherFocus.Trailer => TrailerButton,
             LauncherFocus.Share => ShareButton,
+            LauncherFocus.Favorite => FavoriteButton,
             LauncherFocus.SignIn => account is not null ? AccountButton : SignInButton,
             LauncherFocus.Player => PlayerControls[Math.Clamp(playerIndex, 0, PlayerControls.Length - 1)],
             _ => GameGrid
