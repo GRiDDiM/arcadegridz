@@ -459,7 +459,7 @@
      </GridView.ItemTemplate>
     </GridView>
      <!-- list scrollbar: shows how far down the game list you are; drag the thumb or click the track (MainWindow.GridScroll.cs) -->
-     <Grid x:Name="GridScrollTrack" Grid.Column="1" Width="18" Margin="4,16,0,16" Background="Transparent" Visibility="Collapsed"
+     <Grid x:Name="GridScrollTrack" Grid.Column="1" Width="18" Margin="18,16,6,16" Background="Transparent" Visibility="Collapsed"
            PointerPressed="GridScroll_PointerPressed" PointerMoved="GridScroll_PointerMoved" PointerReleased="GridScroll_PointerReleased" PointerCaptureLost="GridScroll_PointerCaptureLost"
            ToolTipService.ToolTip="Drag to scroll the game list">
       <Border CornerRadius="7" Background="{StaticResource AgCardSolid}" BorderBrush="{StaticResource AgCyan}" BorderThickness="1" Opacity="0.55"/>
