@@ -1418,6 +1418,8 @@ public sealed partial class MainWindow : Window
         var pf = UpdateService.InstalledInProgramFiles;
         InstallPathText.Text = "INSTALLED IN  " + AppContext.BaseDirectory.TrimEnd('\\').ToUpperInvariant() + (pf ? "  ✓" : "");
         FixInstallButton.Content = pf ? "IN PROGRAM FILES ✓" : "MOVE TO PROGRAM FILES";
+        // already installed there: the "INSTALLED IN ..." line says so, the button just takes up room
+        FixInstallButton.Visibility = pf ? Visibility.Collapsed : Visibility.Visible;
         FixInstallButton.IsEnabled = !pf;
     }
 
