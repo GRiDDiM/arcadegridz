@@ -120,6 +120,12 @@ public sealed class WebGameRuntime(WebView2 view, bool disableGpu = false, strin
         {
             using var document = JsonDocument.Parse(e.WebMessageAsJson);
             var type = document.RootElement.GetProperty("type").GetString() ?? "";
+            if (type == "pad-diag")
+            {
+                // apphost.js reports what the game page sees of the controller (forwarded pad, WebView2's own pads, settings)
+                StartupLog.Write("controller", $"page pad report: {e.WebMessageAsJson}");
+                return;
+            }
             if (type is "hello" or "auth")
             {
                 Token = document.RootElement.TryGetProperty("token", out var tok) && tok.ValueKind == JsonValueKind.String && tok.GetString() is { Length: > 0 } t

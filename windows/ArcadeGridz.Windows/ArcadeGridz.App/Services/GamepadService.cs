@@ -18,7 +18,6 @@ public sealed class GamepadService : IDisposable
     readonly DispatcherQueueTimer timer;
     readonly bool[] directionHeld = new bool[4];
     readonly long[] nextRepeatAt = new long[4];
-    GamepadButtons previous;
     RawGameController? activeRaw;
     bool[] rawButtons = [];
     bool[] previousRawButtons = [];
@@ -49,10 +48,9 @@ public sealed class GamepadService : IDisposable
     /// up/down/left/right) plus the left stick (-1..1). WebView2's own Gamepad API does not see every generic
     /// Bluetooth / DirectInput pad that Windows.Gaming.Input does, so the launcher worked and the games did not.
     /// MainWindow forwards this to the open web game, where apphost.js presents it as a standard gamepad.
-    /// Raised on change and at least twice a second while a raw pad is connected. XInput pads never raise it
-    /// (the page already sees those).</summary>
+    /// Raised on change and at least twice a second while ANY controller is connected, merged across all of them
+    /// (recognised gamepads too: WebView2 doesn't reliably see Bluetooth pads that Windows maps as gamepads either).</summary>
     public event Action<bool[], double, double>? HostPad;
-    readonly bool[] hostButtons = new bool[16];
     readonly bool[] hostSent = new bool[16];
     double hostSentX, hostSentY;
     long hostSentAt;
@@ -65,18 +63,43 @@ public sealed class GamepadService : IDisposable
         timer.Start();
     }
 
+    /// <summary>One poll's merged input from every connected controller (OR of buttons, strongest stick).</summary>
+    sealed class PadState
+    {
+        public bool Up, Down, Left, Right, A, B, LB, RB, Combo, Any;
+        public readonly bool[] Host = new bool[16];
+        public double X, Y;
+        public void Stick(double x, double y)
+        {
+            if (Math.Abs(x) > Math.Abs(X)) X = x;
+            if (Math.Abs(y) > Math.Abs(Y)) Y = y;
+        }
+    }
+
+    bool prevA, prevB, prevLB, prevRB;
+    int loggedGamepads = -1;
+
     void Tick(DispatcherQueueTimer sender, object args)
     {
-        var pad = Gamepad.Gamepads.FirstOrDefault();
-        if (pad is not null)
+        // Every connected controller counts, merged: a recognised gamepad (XInput or a Bluetooth pad Windows maps as one,
+        // e.g. "Wireless Gamepad") AND a generic raw pad (e.g. the USB SNES pad) can be plugged in together. Reading only
+        // the first one meant the other did nothing at all.
+        var gamepads = Gamepad.Gamepads.ToList();
+        if (gamepads.Count != loggedGamepads)
         {
-            ReadGamepad(pad);
-            return;
+            loggedGamepads = gamepads.Count;
+            if (gamepads.Count > 0) StartupLog.Write("controller", $"Recognised gamepads connected: {gamepads.Count}");
+        }
+        RawGameController? raw = null;
+        foreach (var r in RawGameController.RawGameControllers)
+        {
+            if (gamepads.Any(g => SameDevice(r, g))) continue; // just the raw view of a gamepad we already read
+            raw = r;
+            break;
         }
 
-        previous = 0;
-        var raw = RawGameController.RawGameControllers.FirstOrDefault();
-        if (raw is null)
+        var state = new PadState();
+        if (gamepads.Count == 0 && raw is null)
         {
             ResetRaw();
             if (!loggedNoController)
@@ -84,35 +107,75 @@ public sealed class GamepadService : IDisposable
                 StartupLog.Write("controller", "No Gamepad or RawGameController detected.");
                 loggedNoController = true;
             }
+            Emit(state);
             return;
         }
-
         loggedNoController = false;
-        ReadRawController(raw);
+
+        foreach (var pad in gamepads) ReadGamepad(pad, state);
+        if (raw is not null) ReadRawController(raw, state);
+        else if (activeRaw is not null) ResetRaw();
+        Emit(state);
     }
 
-    void ReadGamepad(Gamepad pad)
+    static bool SameDevice(RawGameController r, Gamepad g)
     {
-        if (activeRaw is not null)
-            ResetRaw();
+        try
+        {
+            var rg = RawGameController.FromGameController(g);
+            return rg is not null && (ReferenceEquals(rg, r) || rg.NonRoamableId == r.NonRoamableId);
+        }
+        catch { return false; }
+    }
 
-        var buttons = pad.GetCurrentReading().Buttons;
-        EmitDirection(0, (buttons & GamepadButtons.DPadUp) != 0, PadAction.Up);
-        EmitDirection(1, (buttons & GamepadButtons.DPadDown) != 0, PadAction.Down);
-        EmitDirection(2, (buttons & GamepadButtons.DPadLeft) != 0, PadAction.Left);
-        EmitDirection(3, (buttons & GamepadButtons.DPadRight) != 0, PadAction.Right);
+    void Emit(PadState s)
+    {
+        EmitDirection(0, s.Up, PadAction.Up);
+        EmitDirection(1, s.Down, PadAction.Down);
+        EmitDirection(2, s.Left, PadAction.Left);
+        EmitDirection(3, s.Right, PadAction.Right);
+        if (s.A && !prevA) Pressed?.Invoke(PadAction.A);
+        if (s.B && !prevB) Pressed?.Invoke(PadAction.B);
+        if (s.LB && !prevLB) Pressed?.Invoke(PadAction.LB);
+        if (s.RB && !prevRB) Pressed?.Invoke(PadAction.RB);
+        prevA = s.A; prevB = s.B; prevLB = s.LB; prevRB = s.RB;
+        UpdateExitCombo(s.Combo);
+        if (s.Any) PublishHostPad(s);
+    }
+
+    void ReadGamepad(Gamepad pad, PadState s)
+    {
+        var reading = pad.GetCurrentReading();
+        var buttons = reading.Buttons;
+        bool On(GamepadButtons m) => (buttons & m) != 0;
+        s.Any = true;
+        s.Up |= On(GamepadButtons.DPadUp);
+        s.Down |= On(GamepadButtons.DPadDown);
+        s.Left |= On(GamepadButtons.DPadLeft);
+        s.Right |= On(GamepadButtons.DPadRight);
         // Network-wide SNES/Nintendo layout (same as 2DISO, Potato Mode and every web game):
         // the RIGHT face button (SNES A, Xbox "B") confirms, the BOTTOM one (SNES B, Xbox "A") goes back.
-        EmitButton(buttons, GamepadButtons.B, PadAction.A);
-        EmitButton(buttons, GamepadButtons.A, PadAction.B);
-        EmitButton(buttons, GamepadButtons.LeftShoulder, PadAction.LB);
-        EmitButton(buttons, GamepadButtons.RightShoulder, PadAction.RB);
-        UpdateExitCombo((buttons & (GamepadButtons.View | GamepadButtons.Menu)) ==
-                        (GamepadButtons.View | GamepadButtons.Menu));
-        previous = buttons;
+        s.A |= On(GamepadButtons.B);
+        s.B |= On(GamepadButtons.A);
+        s.LB |= On(GamepadButtons.LeftShoulder);
+        s.RB |= On(GamepadButtons.RightShoulder);
+        s.Combo |= On(GamepadButtons.View) && On(GamepadButtons.Menu);
+        // web "standard" layout for the games (0 bottom, 1 right, 2 left, 3 top ... 12-15 d-pad)
+        var h = s.Host;
+        h[0] |= On(GamepadButtons.A); h[1] |= On(GamepadButtons.B); h[2] |= On(GamepadButtons.X); h[3] |= On(GamepadButtons.Y);
+        h[4] |= On(GamepadButtons.LeftShoulder); h[5] |= On(GamepadButtons.RightShoulder);
+        h[6] |= reading.LeftTrigger > 0.5; h[7] |= reading.RightTrigger > 0.5;
+        h[8] |= On(GamepadButtons.View); h[9] |= On(GamepadButtons.Menu);
+        h[10] |= On(GamepadButtons.LeftThumbstick); h[11] |= On(GamepadButtons.RightThumbstick);
+        h[12] |= On(GamepadButtons.DPadUp); h[13] |= On(GamepadButtons.DPadDown);
+        h[14] |= On(GamepadButtons.DPadLeft); h[15] |= On(GamepadButtons.DPadRight);
+        double x = reading.LeftThumbstickX, y = -reading.LeftThumbstickY;
+        if (Math.Abs(x) < 0.12) x = 0;
+        if (Math.Abs(y) < 0.12) y = 0;
+        s.Stick(x, y);
     }
 
-    void ReadRawController(RawGameController raw)
+    void ReadRawController(RawGameController raw, PadState s)
     {
         if (!ReferenceEquals(activeRaw, raw))
         {
@@ -121,11 +184,11 @@ public sealed class GamepadService : IDisposable
             previousRawButtons = new bool[(int)raw.ButtonCount];
             rawSwitches = new GameControllerSwitchPosition[(int)raw.SwitchCount];
             rawAxes = new double[(int)raw.AxisCount];
-            ResetDirections();
             raw.GetCurrentReading(rawButtons, rawSwitches, rawAxes);
             connectAxes = (double[])rawAxes.Clone();
             axesArmed = false;
             axisNeutral[0] = axisNeutral[1] = null;
+            Array.Clear(heldSince);
             StartupLog.Write("controller", $"Raw axes at connect: [{string.Join(", ", rawAxes.Select(v => v.ToString("0.000")))}] (ignored until the pad reports)");
             // Generic USB SNES pads ("USB,2-axis 8-button gamepad", iBuffalo/Retrolink 0583:2060 and clones) report raw
             // button 0 = A (right face) and 1 = B (bottom face). Browsers remap these to the standard layout for the web
@@ -134,11 +197,10 @@ public sealed class GamepadService : IDisposable
             rawA = snesRaw ? 0 : 1; rawB = snesRaw ? 1 : 0;
             StartupLog.Write("controller",
                 $"Raw controller connected: name={raw.DisplayName}; vid=0x{raw.HardwareVendorId:X4}; pid=0x{raw.HardwareProductId:X4}; buttons={raw.ButtonCount}; switches={raw.SwitchCount}; axes={raw.AxisCount}; layout={(snesRaw ? "snes-raw (A=0,B=1)" : "standard (A=1,B=0)")}");
-            for (var i = 0; i < (int)raw.ButtonCount; i++)
-                StartupLog.Write("controller", $"button[{i}] label={raw.GetButtonLabel(i)}");
         }
 
         raw.GetCurrentReading(rawButtons, rawSwitches, rawAxes);
+        s.Any = true;
 
         var up = false;
         var down = false;
@@ -183,17 +245,13 @@ public sealed class GamepadService : IDisposable
             }
         }
 
-        EmitDirection(0, up, PadAction.Up);
-        EmitDirection(1, down, PadAction.Down);
-        EmitDirection(2, left, PadAction.Left);
-        EmitDirection(3, right, PadAction.Right);
-
-        // standard-layout indices: 1 = right face button (confirm), 0 = bottom face button (back)
-        EmitRawButton(rawA, PadAction.A);
-        EmitRawButton(rawB, PadAction.B);
-        EmitRawButton(4, PadAction.LB);
-        EmitRawButton(5, PadAction.RB);
-        UpdateExitCombo((IsPressed(rawButtons, 6) && IsPressed(rawButtons, 7)) || (IsPressed(rawButtons, 8) && IsPressed(rawButtons, 9)));
+        s.Up |= up; s.Down |= down; s.Left |= left; s.Right |= right;
+        // rawA = right face (confirm), rawB = bottom face (back)
+        s.A |= IsPressed(rawButtons, rawA);
+        s.B |= IsPressed(rawButtons, rawB);
+        s.LB |= IsPressed(rawButtons, 4);
+        s.RB |= IsPressed(rawButtons, 5);
+        s.Combo |= (IsPressed(rawButtons, 6) && IsPressed(rawButtons, 7)) || (IsPressed(rawButtons, 8) && IsPressed(rawButtons, 9));
 
         for (var i = 0; i < rawButtons.Length; i++)
         {
@@ -201,44 +259,43 @@ public sealed class GamepadService : IDisposable
                 StartupLog.Write("controller", $"raw button pressed: index={i}; label={raw.GetButtonLabel(i)}");
         }
 
-        PublishHostPad(up, down, left, right);
+        var b = s.Host;
+        b[1] |= IsPressed(rawButtons, rawA);
+        b[0] |= IsPressed(rawButtons, rawB);
+        var snes = rawA == 0;
+        b[2] |= IsPressed(rawButtons, snes ? 3 : 2);
+        b[3] |= IsPressed(rawButtons, snes ? 2 : 3);
+        b[4] |= IsPressed(rawButtons, 4);
+        b[5] |= IsPressed(rawButtons, 5);
+        if (rawButtons.Length >= 10)
+        {
+            b[6] |= IsPressed(rawButtons, 6); b[7] |= IsPressed(rawButtons, 7);
+            b[8] |= IsPressed(rawButtons, 8); b[9] |= IsPressed(rawButtons, 9);
+            b[10] |= IsPressed(rawButtons, 10); b[11] |= IsPressed(rawButtons, 11);
+        }
+        else
+        {
+            b[8] |= IsPressed(rawButtons, 6); b[9] |= IsPressed(rawButtons, 7);
+        }
+        b[12] |= up; b[13] |= down; b[14] |= left; b[15] |= right;
+        // a pad with a hat switch keeps its d-pad there, so axes 0/1 are a real left stick; without one the axes ARE the d-pad
+        if (rawSwitches.Length > 0 && rawAxes.Length >= 2)
+        {
+            var x = Math.Clamp((rawAxes[0] - 0.5) * 2, -1, 1);
+            var y = Math.Clamp((rawAxes[1] - 0.5) * 2, -1, 1);
+            if (Math.Abs(x) < 0.12) x = 0;
+            if (Math.Abs(y) < 0.12) y = 0;
+            s.Stick(x, y);
+        }
 
         Array.Copy(rawButtons, previousRawButtons, rawButtons.Length);
     }
 
-    void PublishHostPad(bool up, bool down, bool left, bool right)
+    void PublishHostPad(PadState s)
     {
         if (HostPad is null) return;
-        var b = hostButtons;
-        Array.Clear(b);
-        // face buttons: the same confirm/back the launcher uses (rawA = right face, rawB = bottom face)
-        b[1] = IsPressed(rawButtons, rawA);
-        b[0] = IsPressed(rawButtons, rawB);
-        var snes = rawA == 0;
-        b[2] = IsPressed(rawButtons, snes ? 3 : 2);
-        b[3] = IsPressed(rawButtons, snes ? 2 : 3);
-        b[4] = IsPressed(rawButtons, 4);
-        b[5] = IsPressed(rawButtons, 5);
-        if (rawButtons.Length >= 10)
-        {
-            b[6] = IsPressed(rawButtons, 6); b[7] = IsPressed(rawButtons, 7);
-            b[8] = IsPressed(rawButtons, 8); b[9] = IsPressed(rawButtons, 9);
-            b[10] = IsPressed(rawButtons, 10); b[11] = IsPressed(rawButtons, 11);
-        }
-        else
-        {
-            b[8] = IsPressed(rawButtons, 6); b[9] = IsPressed(rawButtons, 7);
-        }
-        b[12] = up; b[13] = down; b[14] = left; b[15] = right;
-        // a pad with a hat switch keeps its d-pad there, so axes 0/1 are a real left stick; without one the axes ARE the d-pad
-        double x = 0, y = 0;
-        if (rawSwitches.Length > 0 && rawAxes.Length >= 2)
-        {
-            x = Math.Clamp((rawAxes[0] - 0.5) * 2, -1, 1);
-            y = Math.Clamp((rawAxes[1] - 0.5) * 2, -1, 1);
-            if (Math.Abs(x) < 0.12) x = 0;
-            if (Math.Abs(y) < 0.12) y = 0;
-        }
+        var b = s.Host;
+        double x = s.X, y = s.Y;
         var now = Environment.TickCount64;
         var changed = Math.Abs(x - hostSentX) > 0.02 || Math.Abs(y - hostSentY) > 0.02;
         for (var i = 0; i < 16 && !changed; i++) changed = b[i] != hostSent[i];
@@ -278,18 +335,6 @@ public sealed class GamepadService : IDisposable
 
     static bool HighAxisActive(double value, bool wasHeld) =>
         wasHeld ? value > AxisReleaseHigh : value >= AxisPressHigh;
-
-    void EmitButton(GamepadButtons buttons, GamepadButtons mask, PadAction action)
-    {
-        if ((buttons & mask) != 0 && (previous & mask) == 0)
-            Pressed?.Invoke(action);
-    }
-
-    void EmitRawButton(int index, PadAction action)
-    {
-        if (IsPressed(rawButtons, index) && !IsPressed(previousRawButtons, index))
-            Pressed?.Invoke(action);
-    }
 
     void EmitDirection(int index, bool active, PadAction action)
     {
