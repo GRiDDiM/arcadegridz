@@ -64,16 +64,16 @@ object Catalog {
         try {
             val etag = if (etagFile.exists() && cache.exists()) etagFile.readText() else null
             val r = Net.get(ENDPOINT, token, etag)
-            if (r.code == 304 && cache.exists()) return CatalogResult(parse(cache.readText()), false)
+            if (r.code == 304 && cache.exists()) return CatalogResult(Offline.withBuiltins(parse(cache.readText())), false)
             if (r.code !in 200..299) throw IllegalStateException("HTTP ${r.code}")
             val list = parse(r.body)
             cache.writeText(r.body)
             if (r.etag != null) etagFile.writeText(r.etag) else etagFile.delete()
-            return CatalogResult(list, false)
+            return CatalogResult(Offline.withBuiltins(list), false)
         } catch (e: Exception) {
             log("catalog", "offline: ${e.message}")
-            if (cache.exists()) return CatalogResult(parse(cache.readText()), true)
-            throw e
+            if (cache.exists()) return CatalogResult(Offline.withBuiltins(parse(cache.readText())), true)
+            return CatalogResult(Offline.BUILTIN, true) // first run with no connection: the games that play offline
         }
     }
 

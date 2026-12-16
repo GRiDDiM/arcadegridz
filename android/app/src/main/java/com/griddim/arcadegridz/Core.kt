@@ -200,7 +200,8 @@ object Images {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
     private var dir: File? = null
-    fun init(ctx: Context) { dir = File(ctx.cacheDir, "art").apply { mkdirs() } }
+    private var app: Context? = null
+    fun init(ctx: Context) { dir = File(ctx.cacheDir, "art").apply { mkdirs() }; app = ctx.applicationContext }
 
     private fun key(url: String): String =
         MessageDigest.getInstance("SHA-1").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
@@ -222,8 +223,12 @@ object Images {
 
     private fun fetch(url: String, maxPx: Int): Bitmap? {
         val f = dir?.let { File(it, key(url)) }
-        val data = if (f != null && f.exists() && System.currentTimeMillis() - f.lastModified() < 3L * 24 * 3600 * 1000) f.readBytes()
-        else Net.bytes(url).also { b -> try { f?.writeBytes(b) } catch (_: Exception) { } }
+        val fresh = f != null && f.exists() && System.currentTimeMillis() - f.lastModified() < 3L * 24 * 3600 * 1000
+        val data = if (fresh) f!!.readBytes()
+        else try { Net.bytes(url).also { b -> try { f?.writeBytes(b) } catch (_: Exception) { } } } catch (e: Exception) {
+            // offline: art bundled in the APK, else the stale cached copy
+            app?.let { Offline.assetBytes(it, url) } ?: f?.takeIf { it.exists() }?.readBytes() ?: throw e
+        }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, o)
         var sample = 1

@@ -30,6 +30,12 @@ start --es agTheme happy; sleep 15; shot 09-tablet-happy
 start --es agTheme console; sleep 15; shot 10-tablet-console
 A shell wm size reset; A shell wm density reset
 rot 0
+# offline game: network off, UGLY PETS plays the copy bundled in the APK (appassets.androidplatform.net)
+A shell svc wifi disable; A shell svc data disable; sleep 4
+start --es agSmoke guest --es agPlay ugly-pets; sleep 40; shot 11-offline-uglypets
+A shell input tap 1200 540; sleep 8; shot 12-offline-uglypets-title
+A shell input keyevent KEYCODE_BACK; sleep 3; shot 13-offline-uglypets-menu
+A shell svc wifi enable; A shell svc data enable; sleep 6
 # solo app: Nhà Mèo boots straight into its game (before the WebGL launcher games, which can take the CI emulator down)
 if timeout 120 adb install -r app/build/outputs/apk/nhameo/release/app-nhameo-release.apk; then
   A shell am start -n com.griddim.nhameo/com.griddim.arcadegridz.MainActivity >/dev/null; sleep 12; shot 20-solo-splash

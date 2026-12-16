@@ -24,6 +24,7 @@ import org.json.JSONObject
 @SuppressLint("SetJavaScriptEnabled")
 class GameHost(ctx: Context, private val preview: Boolean = false) {
     val view = WebView(ctx)
+    private val appCtx: Context = ctx.applicationContext
     var onMessage: ((String, JSONObject) -> Unit)? = null
     var onNavigate: ((String) -> Unit)? = null
     var quality = "standard"
@@ -67,7 +68,7 @@ class GameHost(ctx: Context, private val preview: Boolean = false) {
             if (s == "about" || s == "data" || s == "blob") return true
             if (s != "https") return false
             val h = (uri.host ?: "").lowercase()
-            return h == "arcadegridz.com" || h.endsWith(".arcadegridz.com") || h == "griddim.com" || h.endsWith(".griddim.com")
+            return h == "arcadegridz.com" || h.endsWith(".arcadegridz.com") || h == "griddim.com" || h.endsWith(".griddim.com") || h == Offline.HOST
         }
     }
 
@@ -110,13 +111,17 @@ class GameHost(ctx: Context, private val preview: Boolean = false) {
 
         val docStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (docStart) {
-            val origins = setOf("https://arcadegridz.com", "https://griddim.com", "https://*.arcadegridz.com", "https://*.griddim.com")
+            val origins = setOf("https://arcadegridz.com", "https://griddim.com", "https://*.arcadegridz.com", "https://*.griddim.com", Offline.ORIGIN)
             WebViewCompat.addDocumentStartJavaScript(view, BRIDGE, origins)
             if (preview) WebViewCompat.addDocumentStartJavaScript(view, MUTE, origins)
         }
         log("webview", "document-start scripts=${docStart}")
 
         view.webViewClient = object : WebViewClient() {
+            // offline games: files bundled in the APK, served on appassets.androidplatform.net
+            override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): android.webkit.WebResourceResponse? =
+                Offline.respond(appCtx, req.url)
+
             override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean {
                 if (!req.isForMainFrame) return false
                 if (!allowed(req.url)) { log("webview", "blocked ${req.url}"); return true }

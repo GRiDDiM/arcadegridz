@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07040f">
+<title>UGLY PETS · ArcadeGridz</title>
+<meta name="description" content="Ugly Pets: 3v3 pet battles with 20 WoW-style pets and three bosses. Plays offline once it has loaded.">
+<link rel="icon" href="/assets/og/favicon.ico">
+<style>
+html,body{margin:0;height:100%;background:#07040f;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#up-root{position:fixed;inset:0}
+#up-off{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:2147483600;font:700 12px/1 system-ui,sans-serif;letter-spacing:.12em;color:#7cff5a;background:rgba(7,4,15,.8);padding:6px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .4s}
+#up-off.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="up-root"></div><div id="up-off"></div>
+<script src="/gamepad.js?v=1103-sys3"></script>
+<script type="module">
+// Standalone UGLY PETS host (arcadegridz.com/uglypets/ and the offline copy inside the ArcadeGridz Android app).
+// The main site runs the same game through app.js; this page is just the game, edge to edge.
+import { mountUglyPets } from "./game.js?v=1216-up1";
+const q = new URLSearchParams(location.search);
+const wv = window.chrome && window.chrome.webview;         // ArcadeGridz app bridge (Windows / Android)
+const post = m => { try { wv && wv.postMessage(m); } catch {} };
+const game = mountUglyPets(document.getElementById("up-root"), {
+  onExit() {
+    if (wv) { post({ type: "exited", id: "ugly-pets" }); setTimeout(() => { try { location.replace("about:blank"); } catch {} }, 150); }
+    else location.href = "/";
+  }
+});
+window.ArcadeGridzActiveGame = game;
+post({ type: "started", id: "ugly-pets" });
+wv && wv.addEventListener("message", e => { const m = e.data || {}; if (m.type === "exit") { try { game.destroy(); } catch {} post({ type: "exited", id: "ugly-pets" }); } });
+// system menu / pause requests from the app (Android BACK)
+addEventListener("arcadegridz:system", () => { try { game.control("pause"); } catch {} });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { try { game.pauseForFocus(); } catch {} } else { try { game.resumeFromFocus(); } catch {} } });
+// offline: cache everything the game needs (not inside the app, which ships its own copy)
+const off = document.getElementById("up-off");
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost") && !/appassets\.androidplatform\.net$/.test(location.hostname)) {
+  navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(reg => {
+    navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "up-cached") { off.textContent = "READY TO PLAY OFFLINE"; off.classList.add("on"); setTimeout(() => off.classList.remove("on"), 3500); } });
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

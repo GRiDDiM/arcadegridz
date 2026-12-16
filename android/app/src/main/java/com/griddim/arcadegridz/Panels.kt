@@ -119,8 +119,8 @@ fun MainActivity.showWelcome(fromLauncher: Boolean = false) {
     card.addView(Ui.text(this, "By signing in you agree to the GRiDDiM Network Terms of Service and acknowledge the Privacy Policy.", 12f, t.dim, Font.BODY).apply { gravity = Gravity.CENTER }, lp(MATCH, WRAP).margins(t = dp(12)))
     val legal = LinearLayout(this)
     legal.gravity = Gravity.CENTER
-    legal.addView(Ui.button(this, "TERMS OF SERVICE", null, t.dim, 7f) { openBrowser("https://griddim.com/terms/") }, lp(WRAP, WRAP).margins(r = dp(8)))
-    legal.addView(Ui.button(this, "PRIVACY POLICY", null, t.dim, 7f) { openBrowser("https://griddim.com/privacy/") }, lp(WRAP, WRAP))
+    legal.addView(Ui.button(this, "TERMS OF USE", null, t.dim, 7f) { openBrowser("https://arcadegridz.com/terms/") }, lp(WRAP, WRAP).margins(r = dp(8)))
+    legal.addView(Ui.button(this, "PRIVACY POLICY", null, t.dim, 7f) { openBrowser("https://arcadegridz.com/privacy/") }, lp(WRAP, WRAP))
     card.addView(legal, lp(MATCH, WRAP).margins(t = dp(8)))
     if (!email.isInTouchMode) email.requestFocus()
 }
@@ -450,8 +450,8 @@ private fun MainActivity.optionsAbout(c: LinearLayout) {
     section(c, Ui.text(this, "ARCADEGRIDZ  ·  V${BuildConfig.VERSION_NAME}", 9f, t.cyan, Font.PIXEL))
     section(c, Ui.text(this, "ArcadeGridz for Android is part of the GRiDDiM Network. Games and the game list stream from arcadegridz.com, so new games show up without an app update. Games by BDC.", 15f, t.muted, Font.BODY))
     val row = LinearLayout(this)
-    row.addView(Ui.button(this, "TERMS OF SERVICE", null, t.dim, 7.5f) { openBrowser("https://griddim.com/terms/") }, lp(WRAP, WRAP).margins(r = dp(8)))
-    row.addView(Ui.button(this, "PRIVACY POLICY", null, t.dim, 7.5f) { openBrowser("https://griddim.com/privacy/") }, lp(WRAP, WRAP))
+    row.addView(Ui.button(this, "TERMS OF USE", null, t.dim, 7.5f) { openBrowser("https://arcadegridz.com/terms/") }, lp(WRAP, WRAP).margins(r = dp(8)))
+    row.addView(Ui.button(this, "PRIVACY POLICY", null, t.dim, 7.5f) { openBrowser("https://arcadegridz.com/privacy/") }, lp(WRAP, WRAP))
     section(c, row)
 }
 

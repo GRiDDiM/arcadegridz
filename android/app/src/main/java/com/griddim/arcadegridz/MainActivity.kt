@@ -358,7 +358,9 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ games
 
-    fun launch(g: GameEntry, trailer: Boolean = false) {
+    fun launch(game: GameEntry, trailer: Boolean = false) {
+        // offline-ready games play their bundled copy when there's no connection
+        val g = if (!trailer && Offline.has(game.id) && offlineNow()) Offline.bundled(game) ?: game else game
         if (g.album != null) { music.selectAlbum(g.album); toast("NOW PLAYING: ${g.name}"); return }
         if (!g.playable || g.url == null) { Sfx.play("error"); toast("THIS GAME CAN'T LAUNCH YET"); return }
         stopPreview()

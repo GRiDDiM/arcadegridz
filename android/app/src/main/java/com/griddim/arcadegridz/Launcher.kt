@@ -568,7 +568,7 @@ fun MainActivity.gamepadConnected(): Boolean = InputDevice.getDeviceIds().any { 
 // ===================================================================== state -> views
 
 fun MainActivity.listed(g: GameEntry) = (settings.showAll || (g.touch && g.playable) || (gamepadConnected() && g.potato && g.playable)) &&
-    (settings.showTesting || g.isLive)
+    (settings.showTesting || g.isLive || (Offline.has(g.id) && (offline || offlineNow())))
 
 fun MainActivity.rebuildCatalogViews() {
     categories.clear()
