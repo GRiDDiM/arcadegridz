@@ -15,6 +15,9 @@ html,body{margin:0;height:100%;background:#07040f;overflow:hidden;overscroll-beh
 </style>
 </head>
 <body>
+<script>/* inside an ArcadeGridz app (Android / Windows): same host mode as the site's app host, so the shell never shows its
+   rotate prompt or moves itself; the app owns orientation and full screen */
+if(/[?&]host=winapp\b/.test(location.search)||(window.chrome&&window.chrome.webview))document.documentElement.classList.add("ag-winapp");</script>
 <div id="up-root"></div><div id="up-off"></div>
 <script src="/gamepad.js?v=1103-sys3"></script>
 <script type="module">
