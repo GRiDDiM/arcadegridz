@@ -392,6 +392,11 @@
      <Button x:Name="ShopButton" MinWidth="150" Click="Shop_Click"><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE719;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock Text="SHOP" VerticalAlignment="Center"/></StackPanel></Button>
      <Button x:Name="OptionsButton" MinWidth="200" Click="Options_Click"><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE713;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock Text="OPTIONS" VerticalAlignment="Center"/></StackPanel></Button>
      <Button x:Name="TestingButton" MinWidth="200" Click="Testing_Click" ToolTipService.ToolTip="Filter the game browser: LIVE / BETAS &amp; ALPHAS, ArcadeGridz / PC games / ROMs, store and ROM system."><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon x:Name="TestingIcon" Glyph="&#xE71C;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock x:Name="TestingLabel" Text="FILTERS" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></StackPanel></Button>
+     <!-- search (v0.1.105): games, storyboards, albums and their tracks; Ctrl+F focuses it, Esc clears, Enter/Down jumps to the results -->
+     <Grid Margin="12,0,0,0" VerticalAlignment="Center">
+      <TextBox x:Name="SearchBox" Width="320" Height="46" PlaceholderText="SEARCH GAMES · MUSIC · STORYBOARDS" FontFamily="{StaticResource AgPixel}" FontSize="10" Padding="42,14,14,8" CornerRadius="23" BorderThickness="2" BorderBrush="{StaticResource AgViolet}" TextChanged="SearchBox_TextChanged" ToolTipService.ToolTip="Search games, music (albums and tracks) and storyboards. Ctrl+F to jump here, Esc to clear."/>
+      <FontIcon Glyph="&#xE721;" FontFamily="{StaticResource AgIcons}" FontSize="16" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False" Foreground="{StaticResource AgViolet}"/>
+     </Grid>
     </StackPanel>
     <Button x:Name="ExitButton" Style="{StaticResource DangerButton}" HorizontalAlignment="Right" MinWidth="240" Click="Close_Click"><StackPanel Orientation="Horizontal" Spacing="12"><FontIcon Glyph="&#xE7E8;" FontFamily="{StaticResource AgIcons}" FontSize="18"/><TextBlock Text="EXIT" VerticalAlignment="Center"/></StackPanel></Button>
    </Grid>

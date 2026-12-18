@@ -397,13 +397,14 @@ public sealed partial class MainWindow : Window
     void ApplyFilter()
     {
         var cat = albumMode ? "ALBUMS" : storyMode ? "STORYBOARDS" : categories.Count == 0 ? "ALL GAMES" : categories[categoryIndex];
-        CategoryLabel.Text = cat;
+        CategoryLabel.Text = Searching ? SearchLabel() : cat;
         visible.Clear();
-        if (albumMode) foreach (var g in albumEntries) visible.Add(g);
+        if (Searching) foreach (var g in SearchResults()) visible.Add(g);
+        else if (albumMode) foreach (var g in albumEntries) visible.Add(g);
         else foreach (var g in OrderForBrowser(all.Where(g => Listed(g) &&
                  (storyMode ? IsStoryboard(g) : !IsStoryboard(g) && (cat == "ALL GAMES" || (cat == FavoritesCategory ? g.Favorite : g.Category.Equals(cat, StringComparison.OrdinalIgnoreCase)))))))
             visible.Add(g);
-        InsertAddCard();
+        if (!Searching) InsertAddCard();
         if (albumMode) MusicAlbumButton.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgMagenta"];
         else MusicAlbumButton.ClearValue(Control.BorderBrushProperty);
         if (storyMode) StoryboardsButton.BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AgMagenta"];
@@ -415,7 +416,7 @@ public sealed partial class MainWindow : Window
         else
         {
             GameGrid.SelectedIndex = -1;
-            HeroName.Text = albumMode ? "LOADING ALBUMS" : "NO GAMES";
+            HeroName.Text = Searching ? "NO MATCHES" : albumMode ? "LOADING ALBUMS" : "NO GAMES";
             HeroMeta.Text = "";
             HeroStatusChip.Visibility = Visibility.Collapsed;
             ScoreEmpty.Visibility = Visibility.Collapsed;
@@ -1159,6 +1160,7 @@ public sealed partial class MainWindow : Window
     void ChangeCategory(int delta)
     {
         if (categories.Count == 0) return;
+        if (Searching) { ClearSearch(); return; } // LB/RB while searching goes back to the list you were on
         if (storyMode || albumMode) { storyMode = false; albumMode = false; ApplyFilter(); return; } // LB/RB from STORYBOARDS / ALBUMS goes back to the games
         categoryIndex = (categoryIndex + delta + categories.Count) % categories.Count;
         ApplyFilter();
@@ -1174,6 +1176,7 @@ public sealed partial class MainWindow : Window
             Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Menu).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down))
         { ToggleWindowed(); e.Handled = true; return; }
         if (consoleMode) { e.Handled = true; return; }
+        if (HandleSearchKeys(e)) return;
         if (AddLayer.Visibility == Visibility.Visible && !gameOpen)
         {
             // the add/edit form takes typing: only Escape is ours (closes the emulator form, then the editor)
@@ -1321,7 +1324,8 @@ public sealed partial class MainWindow : Window
 
     void ShowSection(bool storyboards)
     {
-        var changed = storyMode != storyboards || albumMode;
+        var changed = storyMode != storyboards || albumMode || Searching;
+        if (Searching) ClearSearch(apply: false);
         storyMode = storyboards;
         albumMode = false;
         ReturnToLauncher();
@@ -2791,6 +2795,7 @@ public sealed partial class MainWindow : Window
     {
         albumMode = !albumMode;
         if (albumMode) storyMode = false;
+        if (Searching) ClearSearch(apply: false);
         if (Launcher.Visibility != Visibility.Visible) ReturnToLauncher();
         if (albumEntries.Count == 0) BuildAlbumEntries();
         if (music is not null && music.Album is null && !music.Loading) _ = music.LoadAsync(autoPlay: false);

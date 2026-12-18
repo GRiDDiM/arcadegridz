@@ -77,6 +77,8 @@ public sealed class MusicPlayerService : IDisposable
     public int AlbumCount => albums.Count;
     /// <summary>The album list from albums.json (for the launcher's ALBUMS view).</summary>
     public IReadOnlyList<AlbumRef> AlbumRefs => albums;
+    /// <summary>Track titles of an album that has been loaded this session (for the launcher search).</summary>
+    public IEnumerable<string> TrackTitles(string albumId) => loadedAlbums.TryGetValue(albumId, out var a) ? a.Tracks.Select(t => t.Title) : [];
     /// <summary>Raised on the UI thread when the album list (re)loads.</summary>
     public event Action? AlbumsChanged;
     readonly Dictionary<string, Album> loadedAlbums = [];
