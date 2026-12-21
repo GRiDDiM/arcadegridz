@@ -12,6 +12,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+AppCopyright=Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved.
 AppPublisherURL={#MyAppURL}
 AppSupportURL=https://github.com/GRiDDiM/arcadegridz/issues
 AppUpdatesURL=https://github.com/GRiDDiM/arcadegridz/releases

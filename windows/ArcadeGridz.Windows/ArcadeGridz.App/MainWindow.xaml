@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. -->
 <Window x:Class="ArcadeGridz.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:m="using:ArcadeGridz.App.Models" xmlns:local="using:ArcadeGridz.App" Title="ArcadeGridz">
   <!-- Windowed mode only: the app's own title bar (drag, minimize, maximize, close). The system title bar is never used,
        so its buttons can't end up drawn over the arcade (v0.1.70). -->
@@ -724,6 +725,7 @@
         <StackPanel x:Name="OptionsAboutTab" Spacing="10" Visibility="Collapsed">
          <TextBlock x:Name="AboutVersionText" Style="{StaticResource PixelLabel}" FontSize="10" Foreground="{StaticResource AgViolet}" HorizontalAlignment="Center"/>
          <TextBlock Text="ArcadeGridz for Windows is part of the GRiDDiM Network. Games and the game list stream from arcadegridz.com, so new games show up without an app update." Foreground="{StaticResource AgMuted}" FontFamily="{StaticResource AgBody}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"/>
+         <TextBlock Text="© 2026 BDC · ARCADEGRIDZ · GRiDDiM · ALL RIGHTS RESERVED" Foreground="{StaticResource AgMuted}" FontFamily="{StaticResource AgBody}" FontSize="14" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"/>
         </StackPanel>
        </StackPanel>
        <!-- in-app account panel: just who you are + sign out (the big settings stay on the websites) -->

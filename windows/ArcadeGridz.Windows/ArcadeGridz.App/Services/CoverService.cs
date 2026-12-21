@@ -1,3 +1,4 @@
+// Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;

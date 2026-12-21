@@ -1,3 +1,4 @@
+# Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 """Generates the ag app's launcher audio (all synthesized, no samples):
   Assets/Audio/chillstep.wav   seamless ambient chillstep loop (70 BPM, 16 bars)
   Assets/Audio/jingle.wav      loading jingle (startup splash)

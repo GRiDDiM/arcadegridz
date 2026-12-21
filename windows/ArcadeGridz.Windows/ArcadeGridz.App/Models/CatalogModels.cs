@@ -1,3 +1,4 @@
+// Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 using System.Text.Json.Serialization;
 namespace ArcadeGridz.App.Models;
 public sealed class LauncherCatalog

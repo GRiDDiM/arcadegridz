@@ -1,3 +1,4 @@
+// Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 using Windows.Media.Core;
 using Windows.Media.Playback;
 

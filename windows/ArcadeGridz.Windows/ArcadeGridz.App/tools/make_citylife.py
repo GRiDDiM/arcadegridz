@@ -1,3 +1,4 @@
+# Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 # Generates the animated CityLife layer XAML for the launcher backdrop (1672x941 image space)
 # plus a PIL preview so placement can be checked against the art.
 import random, sys
