@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 // ArcadeGridz POTATO KIT: shared console-style pieces for potato-mode-ready games.
 //  - pad helpers: gamepad.js turns pad buttons into synthetic (untrusted) key events; codes identify buttons
 //  - remappable controller bindings saved per game

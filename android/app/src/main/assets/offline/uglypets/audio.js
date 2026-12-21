@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 // UGLY PETS audio: the addon's synthesized battle sounds (sfx/*.ogg, made by tools/battlesfx.py) plus a small
 // procedural chiptune loop for the menu and battles. Everything is local, so it works offline.
 const SFX = ["acid","beam","bite","bonk","bubble","buff","crit","debuff","defeat","dodge","fire","ghost","heal","hearts","hit","hit_heavy",

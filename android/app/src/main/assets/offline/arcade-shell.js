@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 // ArcadeGridz ARCADE SHELL: one shared "fully ready" layer for small canvas games (mobile/tablet, potato/app,
 // controller, keyboard, console menus, neon). The game keeps its own engine + renderer and plugs in:
 //   update(dt, mode)  mode: "attract" (title / idle demo) | "play" | "auto" (IDLE MODE autopilot) | "over"

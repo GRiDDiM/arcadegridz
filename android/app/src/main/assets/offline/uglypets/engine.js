@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 // UGLY PETS battle rules: a straight port of the Ugly Pets Pack addon's BattleEngine.lua, so the phone game and the
 // WoW addon fight exactly the same way (same seed + same picks = same battle).
 // Sides are 1 and 2; team slots are 1..3 (as in the addon). A pick is repl*10 + act: act 0 pass, 1-3 ability,

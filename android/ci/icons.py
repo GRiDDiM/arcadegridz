@@ -1,3 +1,4 @@
+# Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training.
 """Writes launcher icons (square + round) from the official ArcadeGridz favicon."""
 import os, sys
 from PIL import Image, ImageDraw

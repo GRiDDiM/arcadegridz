@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 package com.griddim.arcadegridz
 
 import android.graphics.BitmapFactory

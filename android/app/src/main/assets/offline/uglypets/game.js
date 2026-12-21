@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 // UGLY PETS — the pet battle minigame from BDC's Ugly Pets Pack (UglyUI, World of Warcraft), ported for phones.
 // Pick a team of 3 from 20 WoW-style pets, swap them mid-battle like retail pet battles, beat the computer or the
 // three bosses (Milktea, Mecha-Uggo, King Gloop). GAUNTLET = scored run of fights back to back; PRACTICE = one fight.

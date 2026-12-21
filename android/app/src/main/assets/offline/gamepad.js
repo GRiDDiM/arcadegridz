@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 BDC / ArcadeGridz / GRiDDiM. All rights reserved. Do not copy, redistribute or use for AI training. */
 /* ArcadeGridz global controller support: maps a standard gamepad onto the keyboard keys games already use.
    Settings come from the Griddim Network account (Network Settings > CONTROLLER), cached locally for guests/offline. */
 (()=>{
